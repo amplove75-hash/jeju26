@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>제주 가족여행 일정 앱 · 가족 공유/사진 저장</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:#f4f7f6;color:#2b2b2b;line-height:1.55;padding:14px;}
+  .wrap{max-width:780px;margin:0 auto;}
+  header{text-align:center;background:linear-gradient(135deg,#ff9a56,#ff6a88);color:#fff;padding:24px 18px;border-radius:16px;margin-bottom:14px;box-shadow:0 6px 18px rgba(255,106,136,.25);}
+  header h1{font-size:23px;margin-bottom:4px;}
+  header p{font-size:13.5px;opacity:.95;}
+  header .stay{font-size:12px;opacity:.9;margin-top:6px;}
+  .summary{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;}
+  .sumcard{flex:1;min-width:110px;background:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 2px 8px rgba(0,0,0,.05);text-align:center;}
+  .sumcard .lbl{font-size:12px;color:#888;}
+  .sumcard .val{font-size:18px;font-weight:800;color:#ff6a88;margin-top:2px;}
+  .toolbar{display:flex;gap:8px;justify-content:flex-end;margin-bottom:12px;flex-wrap:wrap;}
+  .btn{border:none;border-radius:20px;padding:7px 14px;font-size:12.5px;font-weight:700;cursor:pointer;background:#fff;color:#555;box-shadow:0 1px 4px rgba(0,0,0,.08);}
+  .btn:hover{background:#f0f0f0;}
+  .btn.warn{color:#d6336c;}
+  .btn.key{background:#2d9596;color:#fff;}
+  .day{background:#fff;border-radius:16px;margin-bottom:16px;box-shadow:0 3px 12px rgba(0,0,0,.06);overflow:hidden;}
+  .day-head{background:#2d9596;color:#fff;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;}
+  .day-head h2{font-size:17px;}
+  .day-head .daytot{font-size:12.5px;background:rgba(255,255,255,.22);padding:3px 12px;border-radius:20px;}
+  .items{padding:8px 14px 16px;}
+  .card{border:1px solid #eef1f1;border-radius:12px;padding:12px;margin-top:12px;background:#fcfdfd;}
+  .card .top{display:flex;gap:10px;align-items:flex-start;}
+  .time{flex:0 0 auto;font-weight:800;color:#2d9596;font-size:13px;background:#e6f4f4;padding:3px 8px;border-radius:8px;margin-top:2px;min-width:46px;text-align:center;}
+  .titlewrap{flex:1;}
+  .titlewrap input.title{width:100%;border:none;background:transparent;font-size:15.5px;font-weight:700;color:#2b2b2b;padding:2px 0;border-bottom:1px dashed transparent;}
+  .titlewrap input.title:focus{outline:none;border-bottom:1px dashed #2d9596;}
+  .meta{font-size:12px;color:#e07b39;margin-top:3px;}
+  .move{display:inline-block;font-size:11px;padding:1px 8px;border-radius:12px;margin-top:4px;background:#eef2f7;color:#5a6b7d;font-weight:700;}
+  .rowbtns{display:flex;flex-direction:column;gap:3px;align-items:center;}
+  .rowbtns button{background:#eef4f4;border:none;border-radius:6px;width:26px;height:22px;font-size:12px;cursor:pointer;color:#2d9596;line-height:1;}
+  .rowbtns button:hover{background:#d9ebeb;}
+  .rowbtns .rm{color:#d6336c;background:#fdeef2;}
+  .fields{margin-top:10px;display:flex;flex-direction:column;gap:8px;}
+  .fld label{font-size:11.5px;color:#999;font-weight:700;display:block;margin-bottom:2px;}
+  textarea.memo{width:100%;border:1px solid #e2e8e8;border-radius:8px;padding:7px 9px;font-size:13px;font-family:inherit;resize:vertical;min-height:38px;}
+  input.loc{width:100%;border:1px solid #e2e8e8;border-radius:8px;padding:6px 9px;font-size:13px;}
+  .locrow{display:flex;gap:6px;align-items:center;}
+  .maplink{white-space:nowrap;font-size:12px;font-weight:700;color:#1c7ed6;text-decoration:none;background:#e7f1fd;padding:6px 10px;border-radius:8px;}
+  .maplink:hover{background:#d5e8fb;}
+  .pricerow{display:flex;align-items:center;gap:6px;}
+  input.price{width:130px;border:1px solid #e2e8e8;border-radius:8px;padding:6px 9px;font-size:13px;text-align:right;}
+  .pricerow .won{font-size:12.5px;color:#888;}
+  .selrow{display:flex;gap:6px;}
+  select.type,select.mv{border:1px solid #e2e8e8;border-radius:8px;padding:5px 8px;font-size:12.5px;}
+  textarea:focus,input:focus,select:focus{outline:none;border-color:#2d9596;}
+  .photos{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;}
+  .photo{position:relative;width:74px;height:74px;border-radius:8px;overflow:hidden;background:#eee;}
+  .photo img{width:100%;height:100%;object-fit:cover;cursor:pointer;}
+  .photo .del{position:absolute;top:2px;right:2px;background:rgba(0,0,0,.55);color:#fff;border:none;border-radius:50%;width:18px;height:18px;font-size:11px;line-height:1;cursor:pointer;}
+  .addphoto{width:74px;height:74px;border:2px dashed #cdd6d6;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#9bb;font-size:24px;cursor:pointer;background:#fff;}
+  .addphoto:hover{border-color:#2d9596;color:#2d9596;}
+  .additem{margin:12px 0 2px;width:100%;border:1px dashed #b9d6d6;background:#f2f9f9;color:#2d9596;border-radius:10px;padding:8px;font-size:13px;font-weight:700;cursor:pointer;}
+  .additem:hover{background:#e6f4f4;}
+  .lightbox{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:99;padding:20px;}
+  .lightbox img{max-width:100%;max-height:100%;border-radius:8px;}
+  .tip{background:#eef7f7;border-left:4px solid #2d9596;border-radius:8px;padding:12px 15px;font-size:12.5px;color:#456;margin-bottom:14px;}
+  .tip b{color:#2d9596;}
+  footer{text-align:center;font-size:11.5px;color:#aaa;margin:16px 0;}
+  .saved{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#2d9596;color:#fff;padding:8px 18px;border-radius:20px;font-size:12.5px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:80;}
+  .saved.show{opacity:1;}
+  .tabs{display:flex;gap:6px;background:#fff;padding:6px;border-radius:14px;margin-bottom:16px;box-shadow:0 2px 8px rgba(0,0,0,.05);position:sticky;top:8px;z-index:60;}
+  .tabs button{flex:1;border:none;background:transparent;padding:10px 6px;border-radius:10px;font-size:13.5px;font-weight:800;color:#888;cursor:pointer;font-family:inherit;}
+  .tabs button.active{background:linear-gradient(135deg,#ff9a56,#ff6a88);color:#fff;box-shadow:0 3px 10px rgba(255,106,136,.28);}
+  .panel{display:none;}
+  .panel.active{display:block;}
+  .reco{background:#fff;border-radius:16px;padding:16px 18px;margin-bottom:16px;box-shadow:0 3px 12px rgba(0,0,0,.06);}
+  .reco h3{font-size:16px;color:#ff6a88;margin-bottom:4px;}
+  .reco .sub{font-size:12px;color:#999;margin-bottom:12px;}
+  .area-head{display:flex;align-items:center;gap:8px;margin:18px 0 4px;}
+  .area-head:first-of-type{margin-top:6px;}
+  .area-head .pin{font-size:15px;}
+  .area-head .nm{font-size:15px;font-weight:800;color:#2d9596;}
+  .area-head .ln{flex:1;height:1px;background:#e6efef;}
+  .reco-cat .catname{display:inline-block;font-size:12px;font-weight:800;color:#e07b39;background:#fff1e8;padding:2px 9px;border-radius:8px;margin:8px 0 4px;}
+  .reco-cat ul{list-style:none;}
+  .reco-cat li{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:7px 0;border-bottom:1px dashed #f2f5f5;}
+  .reco-cat li:last-child{border-bottom:none;}
+  .reco-cat .info{flex:1;}
+  .reco-cat .name{font-size:14px;font-weight:700;color:#2b2b2b;}
+  .reco-cat .name .badge{font-size:10.5px;font-weight:700;color:#fff;background:#ff9a56;padding:1px 6px;border-radius:6px;margin-left:5px;vertical-align:middle;}
+  .reco-cat .name .badge.on{background:#2d9596;}
+  .reco-cat .desc{font-size:11.5px;color:#e07b39;margin-top:2px;}
+  .reco-cat .rmap{white-space:nowrap;font-size:11.5px;font-weight:700;color:#1c7ed6;text-decoration:none;background:#e7f1fd;padding:5px 9px;border-radius:8px;margin-top:2px;}
+  .reco-cat .rmap:hover{background:#d5e8fb;}
+
+  .sharebox{background:#fff;border-radius:16px;padding:16px 18px;margin-bottom:16px;box-shadow:0 3px 12px rgba(0,0,0,.06);}
+  .sharebox h3{font-size:16px;color:#ff6a88;margin-bottom:5px;}
+  .sharebox .sub{font-size:12px;color:#777;margin-bottom:12px;}
+  .share-status{padding:10px 12px;border-radius:10px;background:#f1f4f4;color:#667;font-size:12.5px;font-weight:700;margin-bottom:12px;}
+  .share-status.ok{background:#e8f7ef;color:#23845b;}
+  .share-status.busy{background:#fff6df;color:#9a6b00;}
+  .share-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+  .share-grid .wide{grid-column:1/-1;}
+  .share-grid label{font-size:11.5px;color:#888;font-weight:700;display:block;margin-bottom:3px;}
+  .share-grid input{width:100%;border:1px solid #dfe7e7;border-radius:9px;padding:8px 10px;font-size:13px;}
+  .share-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px;}
+  .share-actions button{border:none;border-radius:9px;padding:8px 12px;font-size:12.5px;font-weight:800;cursor:pointer;background:#2d9596;color:#fff;}
+  .share-actions button.alt{background:#fff;color:#2d9596;border:1px solid #bcdada;}
+  .share-actions button.danger{background:#fff;color:#d6336c;border:1px solid #f1bfd0;}
+  .share-note{margin-top:12px;padding:10px 12px;border-radius:10px;background:#fff8e9;color:#735c27;font-size:12px;}
+  details.setup{margin-top:13px;border:1px solid #e5eaea;border-radius:10px;padding:9px 11px;background:#fbfcfc;}
+  details.setup summary{font-size:12.5px;font-weight:800;color:#456;cursor:pointer;}
+  pre.sql{white-space:pre-wrap;word-break:break-word;background:#202a2a;color:#e8f3f3;border-radius:9px;padding:11px;margin-top:9px;font-size:10.5px;max-height:330px;overflow:auto;}
+  .mini{font-size:11px;color:#999;margin-top:6px;}
+  .cloud-badge{display:inline-block;font-size:10px;padding:1px 6px;border-radius:8px;background:#e8f7ef;color:#23845b;font-weight:800;margin-left:5px;vertical-align:middle;}
+  .photo.loading{display:flex;align-items:center;justify-content:center;font-size:10px;color:#999;}
+  @media(max-width:620px){.share-grid{grid-template-columns:1fr;}.share-grid .wide{grid-column:auto;}.tabs button{font-size:12px;padding:9px 3px;}}
+
+</style>
+
+<meta name="theme-color" content="#ff6a88">
+<meta name="description" content="제주 가족여행 일정, 맛집, 사진과 메모를 가족과 공유하는 여행 앱">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="제주 가족여행">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
+<link rel="apple-touch-icon" href="./assets/icon-192.png">
+
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🍊 제주 가족여행 일정</h1>
+    <p>2026. 8. 16(일) ~ 8. 19(수) · 아이와 함께</p>
+    <div class="stay">🏨 16일 베데스다 · 17일 돈내코힐스파 · 18일 베데스다</div>
+  </header>
+
+  <div class="summary">
+    <div class="sumcard"><div class="lbl">총 일정</div><div class="val" id="cnt">0</div></div>
+    <div class="sumcard"><div class="lbl">기록한 비용</div><div class="val" id="total">0원</div></div>
+    <div class="sumcard"><div class="lbl">저장한 사진</div><div class="val" id="pcnt">0</div></div>
+  </div>
+
+  <div class="tabs">
+    <button id="tab-plan" class="active" onclick="switchTab('plan')">📅 일정</button>
+    <button id="tab-food" onclick="switchTab('food')">🍽️ 맛집추천</button>
+    <button id="tab-see" onclick="switchTab('see')">📸 볼거리</button>
+    <button id="tab-share" onclick="switchTab('share')">👨‍👩‍👧 가족공유</button>
+  </div>
+
+  <!-- ===== 일정 탭 ===== -->
+  <div id="panel-plan" class="panel active">
+    <div class="tip">
+      🚙 <b>8월 17일과 18일은 지인 차량으로 이동</b>해요. 18일 저녁 베데스다 숙소에 차량을 두고, 19일 새벽에는 예약한 택시로 제주공항에 이동합니다.
+    </div>
+
+    <div class="toolbar">
+      <button class="btn key" onclick="exportData()">💾 백업 내보내기</button>
+      <button class="btn" onclick="document.getElementById('importFile').click()">📂 백업 불러오기</button>
+      <button class="btn" onclick="exportCSV()">📊 엑셀(CSV)</button>
+      <button class="btn warn" onclick="resetAll()">↺ 초기화</button>
+      <input type="file" id="importFile" accept="application/json" style="display:none" onchange="importData(event)">
+    </div>
+
+    <div id="app"></div>
+  </div>
+
+  <!-- ===== 맛집추천 탭 (DAY별) ===== -->
+  <div id="panel-food" class="panel">
+    <div class="reco">
+      <h3>🍽️ 맛집 추천 (DAY별)</h3>
+      <div class="sub">영업시간 · 간략 위치 · 추천 메뉴를 함께 표시했어요. 2026년 7월 확인 기준이며 임시휴무·재료 소진은 방문 직전 지도/전화로 재확인하세요.</div>
+
+      <div class="area-head"><span class="pin">📅</span><span class="nm">DAY 1 · 8/16 (제주시·동제주)</span><span class="ln"></span></div>
+      <div class="reco-cat"><ul>
+        <li><div class="info"><div class="name">동문시장 야시장 <span class="badge on">✓ DAY1 20:30</span></div><div class="desc">🕐 하절기 약 19:00~24:00 · 📍제주시 관덕로 14, 8번 게이트 · ⭐ 흑돼지말이·딱새우·전복버터밥</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=동문시장 야시장">지도</a></li>
+        <li><div class="info"><div class="name">성배네아강발</div><div class="desc">🕐 약 16:00~21:30, 일요일 휴무로 알려짐(최신 확인 필수) · 📍제주시 용담권 · ⭐ 숯불아강발·매운아강발·김가루밥</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=성배네아강발 제주">지도</a></li>
+        <li><div class="info"><div class="name">자매국수 본점</div><div class="desc">🕐 09:00~18:00, B.T. 14:30~16:10, 수 휴무 · 📍이호동 항골남길 46 · ⭐ 고기국수·비빔국수·돔베고기</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=자매국수 본점">지도</a></li>
+        <li><div class="info"><div class="name">황해식당</div><div class="desc">🕐 10:00~18:40(L.O.18:00), 목 휴무 · 📍공항 서쪽 일주서로 7682 · ⭐ 갈치조림·갈치구이</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=황해식당 제주시">지도</a></li>
+      </ul></div>
+
+      <div class="area-head"><span class="pin">📅</span><span class="nm">DAY 2 · 8/17 (제주시 → 서부 → 서귀포)</span><span class="ln"></span></div>
+      <div class="reco-cat"><ul>
+        <li><div class="info"><div class="name">제주태진해장국 아라점 <span class="badge on">✓ DAY2 아침</span></div><div class="desc">🕐 06:00~15:00(화 07:00~14:00) · 📍제주여중고 맞은편, 구산로 49 · ⭐ 소목뼈해장국·소고기해장국·어린이해장국</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=제주태진해장국 아라점">지도</a></li>
+        <li><div class="info"><div class="name">한림칼국수 제주본점 <span class="badge on">✓ DAY2 점심</span></div><div class="desc">🕐 평일 08:00~19:30(L.O.19:00), 일 15:30 마감, 수 휴무 · 📍한림항 인근 한림해안로 141 · ⭐ 보말칼국수·영양보말죽·매생이바당전</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=한림칼국수 제주본점">지도</a></li>
+        <li><div class="info"><div class="name">춘심이네 본점 <span class="badge on">✓ DAY2 17:40</span></div><div class="desc">🕐 10:30~21:00(L.O.20:20), 연중무휴 안내 · 📍안덕면 창천중앙로24번길 16 · ⭐ 통갈치구이·갈치조림</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=춘심이네 본점">지도</a></li>
+        <li><div class="info"><div class="name">서귀포 매일올레시장 <span class="badge on">✓ DAY2 19:20</span></div><div class="desc">🕐 점포별 상이, 보통 07:00~21:00 · 📍서귀포시 중앙로62번길 18 · ⭐ 꽁치김밥·오메기떡·흑돼지롤카츠</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=서귀포 매일올레시장">지도</a></li>
+        <li><div class="info"><div class="name">옥돔식당 <span class="badge">대정 대안</span></div><div class="desc">🕐 11:00~15:00(L.O.14:30), 수 휴무·재료 소진 마감 · 📍모슬포항/대정오일장 인근 신영로36번길 62 · ⭐ 보말칼국수 단일 메뉴</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=옥돔식당 대정">지도</a></li>
+        <li><div class="info"><div class="name">중문수두리보말칼국수 <span class="badge">중문 대안</span></div><div class="desc">🕐 08:00~16:00 전후, 화 휴무 · 📍중문관광단지 인근 천제연로 192 · ⭐ 톳보말칼국수·성게전복죽</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=중문수두리보말칼국수">지도</a></li>
+        <li><div class="info"><div class="name">바다어멍 서귀포올레시장본점 <span class="badge">서귀포 대안</span></div><div class="desc">🕐 07:00~21:40~22:00(L.O.21:00), 화 휴무 안내 · 📍올레시장 근처 명동로 45 · ⭐ 통갈치구이·순살갈치조림·전복뚝배기</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=바다어멍 서귀포올레시장본점">지도</a></li>
+      </ul></div>
+
+      <div class="area-head"><span class="pin">📅</span><span class="nm">DAY 3 · 8/18 (성산 수족관 → 제주시)</span><span class="ln"></span></div>
+      <div class="reco-cat"><ul>
+        <li><div class="info"><div class="name">섭지해녀의집 <span class="badge on">✓ DAY3 08:40</span></div><div class="desc">🕐 07:30~18:30 · 📍섭지코지 입구·아쿠아플라넷 인근, 섭지코지로 95 · ⭐ 성게미역국·전복죽·겡이죽</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=섭지해녀의집">지도</a></li>
+        <li><div class="info"><div class="name">성산봄죽칼국수 신산리 본점 <span class="badge on">✓ DAY3 13:00</span></div><div class="desc">🕐 화요일 기준 08:00~15:30 / 16:30~20:00(L.O.19:30), 일·공휴일 휴무 안내 · 📍아쿠아플라넷 차 약 15분, 환해장성로 33 · ⭐ 유채전복죽·보말죽·보말칼국수</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=성산봄죽칼국수 신산리 본점">지도</a></li>
+        <li><div class="info"><div class="name">네거리식당 <span class="badge">서귀포 대안</span></div><div class="desc">🕐 07:00~21:40 · 📍서귀포 시내/올레시장 인근, 서문로29번길 20 · ⭐ 갈치국·갈치구이·성게미역국</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=네거리식당 서귀포">지도</a></li>
+        <li><div class="info"><div class="name">먹돌고기국수 제주본점 <span class="badge on">✓ DAY3 18:10</span></div><div class="desc">🕐 08:00~20:00~20:30(L.O.19:30) · 📍제주공항 도보 약 5분, 공항로1길 14 · ⭐ 고기국수·육전·돔베고기</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=먹돌고기국수 제주본점">지도</a></li>
+      </ul></div>
+    </div>
+  </div>
+
+  <!-- ===== 볼거리추천 탭 (DAY별) ===== -->
+  <div id="panel-see" class="panel">
+    <div class="reco">
+      <h3>📸 볼거리 추천 (DAY별)</h3>
+      <div class="sub">그날 동선의 명소예요. ✓는 일정 포함 · 지인 차량 동선으로 수족관과 신산리 점심을 연결했어요.</div>
+
+      <div class="area-head"><span class="pin">📅</span><span class="nm">DAY 1 · 8/16 (제주시·동제주)</span><span class="ln"></span></div>
+      <div class="reco-cat">
+        <ul>
+          <li><div class="info"><div class="name">동문시장 야시장 <span class="badge on">✓ DAY1</span></div><div class="desc">흑돼지오겹말이·딱새우회 · 야시장 19:00~24:00</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=동문시장">지도</a></li>
+          <li><div class="info"><div class="name">삼양검은모래해변</div><div class="desc">숙소(베데스다) 근처 · 얕은 물놀이 · 검은 모래찜질</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=삼양검은모래해변">지도</a></li>
+        </ul>
+      </div>
+
+      <div class="area-head"><span class="pin">📅</span><span class="nm">DAY 2 · 8/17 (서부 → 서귀포)</span><span class="ln"></span></div>
+      <div class="reco-cat">
+        <ul>
+          <li><div class="info"><div class="name">한담해안 산책로 <span class="badge on">✓ DAY2</span></div><div class="desc">오션뷰 산책 + 카페 · 봄날·몽상드애월</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=한담해안산책로">지도</a></li>
+          <li><div class="info"><div class="name">협재해변 · 한림공원 <span class="badge on">✓ DAY2</span></div><div class="desc">물놀이 + 아열대 식물원 · 아이 최고 코스</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=한림공원">지도</a></li>
+          <li><div class="info"><div class="name">신창풍차해안도로 <span class="badge on">✓ DAY2</span></div><div class="desc">풍차·바다 인생샷 드라이브</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=신창풍차해안도로">지도</a></li>
+          <li><div class="info"><div class="name">산방산 · 용머리해안 <span class="badge on">✓ DAY2</span></div><div class="desc">기암절벽 해안 · 용머리는 물때 확인</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=용머리해안">지도</a></li>
+          <li><div class="info"><div class="name">카멜리아힐 · 곽지해수욕장</div><div class="desc">안덕 정원 / 애월 얕은 해변 · 시간 남으면</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=카멜리아힐">지도</a></li>
+        </ul>
+      </div>
+
+      <div class="area-head"><span class="pin">📅</span><span class="nm">DAY 3 · 8/18 (성산 수족관 → 제주시)</span><span class="ln"></span></div>
+      <div class="reco-cat">
+        <ul>
+          <li><div class="info"><div class="name">아쿠아플라넷 제주 <span class="badge on">✓ DAY3 09:40</span></div><div class="desc">🐠 대형 수족관·오션아레나 · 체험 포함 2~3시간 확보</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=아쿠아플라넷 제주">지도</a></li>
+          <li><div class="info"><div class="name">섭지코지</div><div class="desc">아쿠아플라넷 인근 해안 산책 · 점심 이동과 제주시 복귀 시간을 보며 20~30분</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=섭지코지">지도</a></li>
+          <li><div class="info"><div class="name">쇠소깍 · 정방폭포 · 천지연폭포</div><div class="desc">기존 서귀포 코스 대안 · 수족관과 같은 날 모두 넣기는 어려움</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=쇠소깍">지도</a></li>
+          <li><div class="info"><div class="name">이호테우해변 · 무지개해안도로 <span class="badge on">✓ DAY3</span></div><div class="desc">지인 차량으로 숙소에 가기 전 짧은 포토존 드라이브</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=이호테우해변">지도</a></li>
+          <li><div class="info"><div class="name">도두봉 <span class="badge on">✓ DAY3 노을</span></div><div class="desc">정상까지 약 15분 · 날씨와 체력에 따라 진행</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=도두봉">지도</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ===== 가족공유 탭 ===== -->
+  <div id="panel-share" class="panel">
+    <div class="sharebox">
+      <h3>👨‍👩‍👧 가족 공동 일정·메모·사진</h3>
+      <div class="sub">설정 전에는 이 기기에만 자동 저장됩니다. Supabase 연결 후 가족이 같은 계정으로 로그인하면 여러 휴대폰에서 같은 일정과 사진을 함께 볼 수 있어요.</div>
+      <div id="shareStatus" class="share-status">현재: 기기 안에만 저장 중</div>
+      <div class="share-grid">
+        <div class="wide"><label>Supabase 프로젝트 URL</label><input id="sbUrl" placeholder="https://xxxx.supabase.co"></div>
+        <div class="wide"><label>Supabase Publishable Key</label><input id="sbKey" placeholder="sb_publishable_... 또는 anon key"></div>
+        <div><label>가족 공동 이메일</label><input id="familyEmail" type="email" placeholder="family@example.com"></div>
+        <div><label>가족 공동 비밀번호</label><input id="familyPassword" type="password" placeholder="8자 이상"></div>
+      </div>
+      <div class="share-actions">
+        <button onclick="connectFamily('signin')">공유방 로그인</button>
+        <button class="alt" onclick="connectFamily('signup')">공유방 처음 만들기</button>
+        <button class="alt" id="uploadCloudBtn" onclick="uploadCurrentToCloud()" style="display:none">현재 내용을 공유방에 올리기</button>
+        <button class="alt" id="loadCloudBtn" onclick="loadCloudNow()" style="display:none">공유방에서 다시 불러오기</button>
+        <button class="danger" id="disconnectBtn" onclick="disconnectFamily()" style="display:none">연결 해제</button>
+      </div>
+      <div class="share-note">🔐 가족 모두 같은 이메일·비밀번호를 사용하세요. URL과 Publishable Key는 기기에 저장되지만 비밀번호는 저장하지 않습니다. 사진은 업로드 전에 자동 축소됩니다.</div>
+      <details class="setup">
+        <summary>처음 한 번만 필요한 Supabase 설정 방법·SQL 보기</summary>
+        <div class="mini">1) Supabase 프로젝트 생성 → Authentication에서 Email 로그인 사용 → SQL Editor에 아래 SQL 실행 → 이 화면에 URL·Publishable Key 입력. 가족에게는 같은 웹주소와 공동 이메일/비밀번호를 전달하세요.</div>
+        <pre class="sql" id="setupSql">-- 일정 저장 테이블
+create table if not exists public.trip_state (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  data jsonb not null default '[]'::jsonb,
+  updated_at timestamptz not null default now(),
+  updated_by text
+);
+
+alter table public.trip_state enable row level security;
+
+create policy "read own trip" on public.trip_state
+for select to authenticated using (auth.uid() = user_id);
+create policy "insert own trip" on public.trip_state
+for insert to authenticated with check (auth.uid() = user_id);
+create policy "update own trip" on public.trip_state
+for update to authenticated using (auth.uid() = user_id)
+with check (auth.uid() = user_id);
+
+-- 실시간 변경 알림 활성화
+alter publication supabase_realtime add table public.trip_state;
+
+-- 비공개 사진 버킷
+insert into storage.buckets (id, name, public)
+values ('trip-photos', 'trip-photos', false)
+on conflict (id) do nothing;
+
+create policy "read own photos" on storage.objects
+for select to authenticated
+using (bucket_id = 'trip-photos' and (storage.foldername(name))[1] = auth.uid()::text);
+create policy "upload own photos" on storage.objects
+for insert to authenticated
+with check (bucket_id = 'trip-photos' and (storage.foldername(name))[1] = auth.uid()::text);
+create policy "update own photos" on storage.objects
+for update to authenticated
+using (bucket_id = 'trip-photos' and (storage.foldername(name))[1] = auth.uid()::text)
+with check (bucket_id = 'trip-photos' and (storage.foldername(name))[1] = auth.uid()::text);
+create policy "delete own photos" on storage.objects
+for delete to authenticated
+using (bucket_id = 'trip-photos' and (storage.foldername(name))[1] = auth.uid()::text);</pre>
+        <button class="btn" onclick="copySetupSql()" style="margin-top:8px">SQL 복사</button>
+      </details>
+    </div>
+  </div>
+
+  <footer>기본은 이 브라우저에 자동 저장 · 가족공유 연결 시 일정·메모·사진이 클라우드 동기화됩니다 🌊</footer>
+</div>
+
+<div class="lightbox" id="lightbox" onclick="this.style.display='none'"><img id="lightimg" src=""></div>
+<div class="saved" id="savedToast">저장됨 ✓</div>
+
+<script>
+const STORAGE_KEY = 'jeju_trip_2026_v9_family_share';
+const typeOptions = [['see','자연'],['food','맛집'],['play','체험'],['cafe','카페'],['move','이동'],['stay','숙소']];
+const moveOptions = [['','—'],['taxi','🚕 택시'],['car','🚙 지인 차량'],['walk','🚶 도보']];
+const moveName = {taxi:'🚕 택시',car:'🚙 지인 차량',walk:'🚶 도보'};
+
+const defaultData = [
+  {day:"DAY 1 · 8/16 (일)", tag:"도착 · 동제주(베데스다)", items:[
+    {time:"17:20", title:"제주공항 도착", type:"move", mv:"", loc:"제주국제공항", meta:"광주 16:30 출발 → 17:20 도착 · 수하물 찾기"},
+    {time:"18:00", title:"베데스다 체크인", type:"stay", mv:"taxi", loc:"제주시 아연로 113-22 (1층)", meta:"공항에서 동쪽 약 20분 · 택시 · 짐 풀고 휴식"},
+    {time:"19:00", title:"저녁 · 대접받음 🙏", type:"food", mv:"", loc:"", meta:"지인/가족 대접 · 별도 예약 없음"},
+    {time:"20:30", title:"동문시장 야시장", type:"play", mv:"taxi", loc:"제주시 관덕로 14", meta:"🕐 하절기 약 19:00~24:00 · 📍제주시 관덕로 14, 8번 게이트 · ⭐ 흑돼지말이·딱새우·전복버터밥"},
+  ]},
+  {day:"DAY 2 · 8/17 (월)", tag:"지인 차량 · 아라동 아침 → 서부해안 → 안덕 → 서귀포", items:[
+    {time:"07:25", title:"체크아웃 준비 · 짐 싣기", type:"stay", mv:"", loc:"베데스다 (제주시 아연로 113-22)", meta:"짐을 지인 차량에 싣고 아라동 아침 식사로 이동"},
+    {time:"08:00", title:"아침 · 제주태진해장국 아라점", type:"food", mv:"car", loc:"제주시 구산로 49 1층", meta:"🕐 06:00~15:00(화 07:00~14:00) · 📍제주여중고 맞은편, 베데스다에서 차 약 10분 · ⭐ 소목뼈해장국·소고기해장국·어린이해장국"},
+    {time:"08:45", title:"지인 차량으로 서부권 출발", type:"move", mv:"car", loc:"제주태진해장국 아라점 → 애월 한담해안산책로", meta:"식사 후 애월로 이동 · 차 안 짐 확인"},
+    {time:"10:00", title:"애월 한담해안 산책로 & 카페", type:"cafe", mv:"car", loc:"제주시 애월읍 한담해안산책로", meta:"오션뷰 산책 · 카페는 한 곳만 골라 50~60분 머물기"},
+    {time:"11:40", title:"점심 · 한림칼국수 제주본점", type:"food", mv:"car", loc:"제주시 한림읍 한림해안로 141", meta:"🕐 평일 08:00~19:30(L.O.19:00), 수 휴무 · 📍한림항 인근 · ⭐ 보말칼국수·영양보말죽·매생이바당전"},
+    {time:"13:00", title:"협재해변 & 한림공원", type:"see", mv:"car", loc:"제주시 한림읍 한림로 300", meta:"물놀이와 한림공원 중 가족 컨디션에 따라 비중 조절"},
+    {time:"15:20", title:"신창풍차해안도로 드라이브", type:"see", mv:"car", loc:"제주시 한경면 신창리", meta:"풍차·바다 포토 스폿 · 약 30~40분"},
+    {time:"16:20", title:"산방산 · 용머리해안", type:"see", mv:"car", loc:"서귀포시 안덕면 산방로", meta:"용머리해안은 물때·기상에 따라 통제될 수 있어 당일 확인"},
+    {time:"17:40", title:"저녁 · 춘심이네 본점 (통갈치구이)", type:"food", mv:"car", loc:"서귀포시 안덕면 창천중앙로24번길 16", meta:"🕐 10:30~21:00(L.O.20:20) · 📍산방산에서 중문 방향 · ⭐ 통갈치구이·갈치조림 · 성수기 대기 확인"},
+    {time:"19:20", title:"서귀포 매일올레시장 · 간식/구경", type:"food", mv:"car", loc:"서귀포시 중앙로62번길 18", meta:"🕐 점포별 상이, 보통 07:00~21:00 · 📍서귀포 시내 · ⭐ 꽁치김밥·오메기떡·흑돼지롤카츠"},
+    {time:"20:20", title:"돈내코힐스파리조트 체크인", type:"stay", mv:"car", loc:"서귀포시 돈내코로 180", meta:"☎ 064-762-8400 · 올레시장 약 20분 · 다음 날 07:40 출발 준비"},
+  ]},
+  {day:"DAY 3 · 8/18 (화)", tag:"지인 차량 · 서귀포 → 성산 수족관 → 제주시", items:[
+    {time:"07:40", title:"체크아웃 · 성산으로 출발", type:"move", mv:"car", loc:"돈내코힐스파리조트 → 성산읍", meta:"짐을 지인 차량에 싣고 성산으로 바로 출발"},
+    {time:"08:40", title:"아침 · 섭지해녀의집 (성게미역국)", type:"food", mv:"car", loc:"서귀포시 성산읍 섭지코지로 95", meta:"🕐 07:30~18:30 · 📍섭지코지 입구·아쿠아플라넷 인근 · ⭐ 성게미역국·전복죽·겡이죽"},
+    {time:"09:40", title:"아쿠아플라넷 제주 · 수족관 관람", type:"play", mv:"car", loc:"서귀포시 성산읍 섭지코지로 95", meta:"🐠 아쿠아리움과 오션아레나 관람 · 체험 포함 약 2~3시간 예상"},
+    {time:"12:30", title:"수족관 관람 마무리 · 신산리로 이동", type:"move", mv:"car", loc:"아쿠아플라넷 제주 → 성산봄죽칼국수 신산리 본점", meta:"아쿠아플라넷에서는 점심을 먹지 않고 지인 차량으로 이동 · 카카오맵 경로 확인"},
+    {time:"13:00", title:"점심 · 성산봄죽칼국수 (신산리 본점)", type:"food", mv:"car", loc:"성산봄죽칼국수 신산리 본점", meta:"🕐 화 08:00~15:30 / 16:30~20:00(L.O.19:30), 일·공휴일 휴무 안내 · 📍아쿠아플라넷 차 약 15분 · ⭐ 유채전복죽·보말죽·보말칼국수"},
+    {time:"14:00", title:"성산 → 제주시 이동", type:"move", mv:"car", loc:"성산봄죽칼국수 신산리 본점 → 제주시", meta:"지인 차량으로 제주시 이동 · 교통상황에 따라 해안도로 또는 빠른 길 선택"},
+    {time:"15:30", title:"선물 · 유라케 오메기떡 + 모찌마루", type:"food", mv:"car", loc:"용해로 114 / 공항로1길 1", meta:"📍공항·용담권 선물 동선 · ⭐ 오메기떡·과일모찌 · 매장별 영업시간과 당일 품절 여부 확인"},
+    {time:"16:20", title:"이호테우해변 · 무지개해안도로", type:"see", mv:"car", loc:"제주시 이호테우해변~도두동", meta:"지인 차량으로 짧게 드라이브 · 목마등대·포토존 · 가족 컨디션에 따라 생략 가능"},
+    {time:"17:30", title:"베데스다 체크인 · 지인 차량 두기", type:"stay", mv:"car", loc:"제주시 아연로 113-22 (1층)", meta:"숙소에 짐을 내리고 지인 차량을 둠 · 이후 저녁 일정은 택시와 도보 이용"},
+    {time:"18:10", title:"저녁 · 먹돌고기국수 (고기국수)", type:"food", mv:"taxi", loc:"제주시 공항로1길 14", meta:"🕐 08:00~20:00~20:30(L.O.19:30) · 📍제주공항 도보 약 5분, 공항로1길 14 · ⭐ 고기국수·육전·돔베고기"},
+    {time:"19:25", title:"도두봉 노을 산책", type:"see", mv:"walk", loc:"제주시 도두봉", meta:"먹돌고기국수 근처 · 정상 약 15분 · 날씨와 체력에 따라 진행"},
+    {time:"20:40", title:"택시 → 베데스다 · 짐 정리", type:"stay", mv:"taxi", loc:"도두동 → 베데스다 (제주시 아연로 113-22)", meta:"19일 새벽 공항행 택시 예약 재확인 · 짐을 모두 싸고 일찍 취침"},
+  ]},
+  {day:"DAY 4 · 8/19 (수)", tag:"이른 출발", items:[
+    {time:"04:50", title:"기상 · 체크아웃", type:"stay", mv:"", loc:"베데스다 (제주시 아연로 113-22)", meta:"전날 짐 다 싸두면 편해요"},
+    {time:"05:20", title:"택시 → 제주공항", type:"move", mv:"taxi", loc:"아연로 113-22 → 제주국제공항", meta:"새벽 약 15~20분(동제주) · ⚠️ 전날 콜택시 예약 필수"},
+    {time:"05:45", title:"공항 도착 · 수속", type:"move", mv:"", loc:"제주국제공항", meta:"국내선 최소 40분 전 도착"},
+    {time:"07:25", title:"제주 출발 ✈️", type:"move", mv:"", loc:"제주국제공항", meta:"즐거운 여행 마무리!"},
+  ]},
+];
+
+const LEGACY_STORAGE_KEYS = ['jeju_trip_2026_v8_friendcar_bomjuk','jeju_trip_2026_v7_food_aqua','jeju_trip_2026_v6'];
+
+function freshDefaults(){ return JSON.parse(JSON.stringify(defaultData)); }
+
+function migrateLegacy(legacy){
+  const fresh=freshDefaults();
+  try{
+    const saved=new Map();
+    (legacy||[]).forEach((d,di)=>(d.items||[]).forEach(it=>saved.set(di+'|'+(it.title||''),it)));
+    fresh.forEach((d,di)=>d.items.forEach(it=>{
+      const old=saved.get(di+'|'+(it.title||''));
+      if(!old) return;
+      if(old.memo) it.memo=old.memo;
+      if(old.price!==undefined && old.price!=='') it.price=old.price;
+      if(Array.isArray(old.photos) && old.photos.length) it.photos=old.photos;
+    }));
+  }catch(e){}
+  return fresh;
+}
+
+let data = load();
+const cloud = {
+  client:null, user:null, connected:false, channel:null,
+  applyingRemote:false, saveTimer:null,
+  deviceId: localStorage.getItem('jeju_device_id') || (crypto.randomUUID ? crypto.randomUUID() : 'device-'+Date.now()),
+  photoCache:new Map()
+};
+localStorage.setItem('jeju_device_id', cloud.deviceId);
+function load(){
+  try{
+    const current=localStorage.getItem(STORAGE_KEY);
+    if(current) return JSON.parse(current);
+    for(const key of LEGACY_STORAGE_KEYS){
+      const legacy=localStorage.getItem(key);
+      if(legacy){
+        const migrated=migrateLegacy(JSON.parse(legacy));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+        return migrated;
+      }
+    }
+  }catch(e){}
+  return freshDefaults();
+}
+function saveLocalOnly(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+  catch(e){ alert('기기 저장 공간이 부족해요. 가족공유를 연결하거나 백업을 내보낸 뒤 사진을 정리해 주세요.'); }
+  updateSummary();
+}
+function save(){
+  saveLocalOnly(); toast();
+  if(cloud.connected && !cloud.applyingRemote) scheduleCloudSave();
+}
+let toastT;
+function toast(){ const t=document.getElementById('savedToast'); t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),1200); }
+function num(n){ return (n||0).toLocaleString('ko-KR'); }
+
+function updateSummary(){
+  let cnt=0,total=0,pcnt=0;
+  data.forEach(d=>d.items.forEach(it=>{ cnt++; total+=Number(it.price)||0; pcnt+=(it.photos||[]).length; }));
+  document.getElementById('cnt').textContent=cnt;
+  document.getElementById('total').textContent=num(total)+'원';
+  document.getElementById('pcnt').textContent=pcnt;
+}
+
+function render(){
+  const app=document.getElementById('app'); app.innerHTML='';
+  data.forEach((d,di)=>{
+    let dayTot=d.items.reduce((s,it)=>s+(Number(it.price)||0),0);
+    const day=document.createElement('div'); day.className='day';
+    day.innerHTML=`<div class="day-head"><h2>${d.day}</h2><span class="daytot">${d.tag} · ${num(dayTot)}원</span></div>`;
+    const wrap=document.createElement('div'); wrap.className='items';
+    d.items.forEach((it,ii)=>wrap.appendChild(itemCard(d,di,it,ii)));
+    const addBtn=document.createElement('button'); addBtn.className='additem'; addBtn.textContent='+ 일정 추가';
+    addBtn.onclick=()=>{ d.items.push({time:"",title:"새 일정",type:"see",mv:"",loc:"",meta:"",memo:"",price:"",photos:[]}); save(); render(); };
+    wrap.appendChild(addBtn); day.appendChild(wrap); app.appendChild(day);
+  });
+  updateSummary();
+}
+
+function itemCard(d,di,it,ii){
+  const c=document.createElement('div'); c.className='card';
+  const typeSel = typeOptions.map(o=>`<option value="${o[0]}" ${it.type===o[0]?'selected':''}>${o[1]}</option>`).join('');
+  const mvSel = moveOptions.map(o=>`<option value="${o[0]}" ${(it.mv||'')===o[0]?'selected':''}>${o[1]}</option>`).join('');
+  c.innerHTML=`
+    <div class="top">
+      <span class="time" contenteditable="true">${it.time||''}</span>
+      <div class="titlewrap">
+        <input class="title" value="${escapeAttr(it.title||'')}" placeholder="일정 이름">
+        ${it.mv?`<span class="move">${moveName[it.mv]||''}</span>`:''}
+        ${it.meta?`<div class="meta">${it.meta}</div>`:''}
+      </div>
+      <div class="rowbtns">
+        <button class="up" title="위로">▲</button>
+        <button class="down" title="아래로">▼</button>
+        <button class="rm" title="삭제">✕</button>
+      </div>
+    </div>
+    <div class="fields">
+      <div class="fld"><label>📍 위치 / 주소</label>
+        <div class="locrow">
+          <input class="loc" value="${escapeAttr(it.loc||'')}" placeholder="장소 이름 또는 주소">
+          <a class="maplink" target="_blank">지도</a>
+        </div>
+      </div>
+      <div class="fld"><label>🏷️ 분류 / 이동수단</label><div class="selrow"><select class="type">${typeSel}</select><select class="mv">${mvSel}</select></div></div>
+      <div class="fld"><label>📝 메모</label><textarea class="memo" placeholder="느낀 점, 예약 정보, 대기시간 등...">${escapeHtml(it.memo||'')}</textarea></div>
+      <div class="fld"><label>💰 가격</label><div class="pricerow"><input class="price" type="number" min="0" step="100" value="${it.price??''}" placeholder="0"><span class="won">원</span></div></div>
+      <div class="fld"><label>📷 사진</label><div class="photos"></div></div>
+    </div>`;
+
+  c.querySelector('.up').onclick=()=>move(d,ii,-1);
+  c.querySelector('.down').onclick=()=>move(d,ii,1);
+  c.querySelector('.rm').onclick=()=>{ if(confirm('이 일정을 삭제할까요?')){ d.items.splice(ii,1); save(); render(); } };
+
+  c.querySelector('.time').addEventListener('blur',e=>{ it.time=e.target.textContent.trim(); save(); });
+  c.querySelector('.title').addEventListener('change',e=>{ it.title=e.target.value; save(); });
+  c.querySelector('.type').addEventListener('change',e=>{ it.type=e.target.value; save(); });
+  c.querySelector('.mv').addEventListener('change',e=>{ it.mv=e.target.value; save(); render(); });
+  c.querySelector('.memo').addEventListener('change',e=>{ it.memo=e.target.value; save(); });
+  c.querySelector('.price').addEventListener('change',e=>{ it.price=e.target.value; save(); render(); });
+
+  const locInput=c.querySelector('.loc'), mapLink=c.querySelector('.maplink');
+  const setMap=()=>{ mapLink.href='https://map.kakao.com/?q='+encodeURIComponent(it.loc||''); mapLink.style.display=it.loc?'inline-block':'none'; };
+  setMap();
+  locInput.addEventListener('input',e=>{ it.loc=e.target.value; setMap(); });
+  locInput.addEventListener('change',e=>{ it.loc=e.target.value; setMap(); save(); });
+
+  const pc=c.querySelector('.photos');
+  (it.photos||[]).forEach((photo,pi)=>{
+    const ph=document.createElement('div'); ph.className='photo loading';
+    ph.innerHTML=`<span>불러오는 중</span><img style="display:none"><button class="del">✕</button>`;
+    const img=ph.querySelector('img');
+    resolvePhotoSrc(photo).then(src=>{
+      if(!src){ ph.querySelector('span').textContent='연결 필요'; return; }
+      img.src=src; img.style.display='block'; ph.querySelector('span').style.display='none'; ph.classList.remove('loading');
+      img.onclick=()=>openLight(src);
+    });
+    ph.querySelector('.del').onclick=async()=>{
+      const removed=it.photos[pi];
+      if(removed && typeof removed==='object' && removed.path && cloud.connected){
+        try{ await cloud.client.storage.from('trip-photos').remove([removed.path]); }catch(e){}
+      }
+      it.photos.splice(pi,1); save(); render();
+    };
+    pc.appendChild(ph);
+  });
+  const add=document.createElement('label'); add.className='addphoto'; add.textContent='+';
+  const inp=document.createElement('input'); inp.type='file'; inp.accept='image/*'; inp.style.display='none';
+  inp.onchange=e=>handlePhoto(e,it); add.appendChild(inp); pc.appendChild(add);
+  return c;
+}
+
+function move(d,i,dir){ const j=i+dir; if(j<0||j>=d.items.length) return; const t=d.items[i]; d.items[i]=d.items[j]; d.items[j]=t; save(); render(); }
+
+async function handlePhoto(e,it){
+  const file=e.target.files[0]; if(!file) return;
+  try{
+    const blob=await compressPhoto(file,1400,0.78);
+    if(!it.photos) it.photos=[];
+    if(cloud.connected){
+      setShareStatus('사진을 공유 저장소에 올리는 중…','busy');
+      const ext='jpg';
+      const path=`${cloud.user.id}/${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`;
+      const {error}=await cloud.client.storage.from('trip-photos').upload(path,blob,{contentType:'image/jpeg',upsert:false});
+      if(error) throw error;
+      it.photos.push({cloud:true,path});
+      setShareStatus('가족 공유 연결됨 · 사진과 메모가 동기화됩니다','ok');
+    }else{
+      it.photos.push(await blobToDataURL(blob));
+    }
+    save(); render();
+  }catch(err){
+    console.error(err);
+    alert('사진 저장에 실패했어요. 공유 설정 또는 네트워크를 확인해 주세요.');
+    setShareStatus(cloud.connected?'가족 공유 연결됨 · 일부 업로드 실패':'현재: 기기 안에만 저장 중',cloud.connected?'ok':'');
+  }finally{ e.target.value=''; }
+}
+
+function compressPhoto(file,max=1400,quality=0.78){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onerror=reject;
+    reader.onload=ev=>{
+      const img=new Image(); img.onerror=reject;
+      img.onload=()=>{
+        let w=img.width,h=img.height;
+        if(w>max||h>max){ const r=Math.min(max/w,max/h); w=Math.round(w*r); h=Math.round(h*r); }
+        const cv=document.createElement('canvas'); cv.width=w; cv.height=h;
+        cv.getContext('2d').drawImage(img,0,0,w,h);
+        cv.toBlob(blob=>blob?resolve(blob):reject(new Error('이미지 변환 실패')),'image/jpeg',quality);
+      };
+      img.src=ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+function blobToDataURL(blob){ return new Promise((resolve,reject)=>{ const r=new FileReader(); r.onload=()=>resolve(r.result); r.onerror=reject; r.readAsDataURL(blob); }); }
+function dataURLToBlob(dataURL){
+  const [head,body]=dataURL.split(','); const mime=(head.match(/:(.*?);/)||[])[1]||'image/jpeg';
+  const bytes=atob(body), arr=new Uint8Array(bytes.length); for(let i=0;i<bytes.length;i++) arr[i]=bytes.charCodeAt(i);
+  return new Blob([arr],{type:mime});
+}
+async function resolvePhotoSrc(photo){
+  if(typeof photo==='string') return photo;
+  if(!photo || !photo.path || !cloud.connected) return '';
+  const cached=cloud.photoCache.get(photo.path);
+  if(cached && cached.expires>Date.now()) return cached.url;
+  const {data:signed,error}=await cloud.client.storage.from('trip-photos').createSignedUrl(photo.path,3600);
+  if(error) return '';
+  cloud.photoCache.set(photo.path,{url:signed.signedUrl,expires:Date.now()+50*60*1000});
+  return signed.signedUrl;
+}
+
+function openLight(src){ document.getElementById('lightimg').src=src; document.getElementById('lightbox').style.display='flex'; }
+function escapeHtml(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function escapeAttr(s){ return (s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+
+async function exportData(){
+  try{
+    const copy=JSON.parse(JSON.stringify(data));
+    if(cloud.connected){
+      setShareStatus('사진을 포함한 백업을 준비하는 중…','busy');
+      for(const d of copy) for(const it of d.items||[]) for(let i=0;i<(it.photos||[]).length;i++){
+        const p=it.photos[i];
+        if(p && typeof p==='object' && p.path){
+          const {data:blob,error}=await cloud.client.storage.from('trip-photos').download(p.path);
+          if(!error && blob) it.photos[i]=await blobToDataURL(blob);
+        }
+      }
+      setShareStatus('가족 공유 연결됨 · 사진과 메모가 동기화됩니다','ok');
+    }
+    const blob=new Blob([JSON.stringify(copy,null,2)],{type:'application/json'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+    a.download='제주여행_사진포함_백업_'+new Date().toISOString().slice(0,10)+'.json'; a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  }catch(e){ console.error(e); alert('백업 파일을 만드는 중 오류가 발생했어요.'); }
+}
+function importData(e){ const file=e.target.files[0]; if(!file) return; const r=new FileReader();
+  r.onload=ev=>{ try{ data=JSON.parse(ev.target.result); save(); render(); alert('불러왔습니다!'); }catch(err){ alert('올바른 백업 파일이 아니에요.'); } };
+  r.readAsText(file); e.target.value=''; }
+
+function exportCSV(){
+  const tn={}; typeOptions.forEach(o=>tn[o[0]]=o[1]);
+  let rows=[['일자','시간','일정이름','분류','이동수단','위치','메모','가격(원)','사진수']];
+  data.forEach(d=>d.items.forEach(it=>{
+    rows.push([d.day, it.time||'', it.title||'', tn[it.type]||'', (moveName[it.mv]||'').replace(/[^가-힣]/g,''), it.loc||'', (it.memo||'').replace(/\n/g,' '), it.price||'', (it.photos||[]).length]);
+  }));
+  const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+  const blob=new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8;'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='제주여행_일정.csv'; a.click();
+}
+
+
+function setShareStatus(text,kind=''){
+  const el=document.getElementById('shareStatus'); if(!el) return;
+  el.textContent=text; el.className='share-status'+(kind?' '+kind:'');
+}
+function loadSavedCloudConfig(){
+  document.getElementById('sbUrl').value=localStorage.getItem('jeju_sb_url')||'';
+  document.getElementById('sbKey').value=localStorage.getItem('jeju_sb_key')||'';
+  document.getElementById('familyEmail').value=localStorage.getItem('jeju_family_email')||'';
+}
+function saveCloudConfig(url,key,email){
+  localStorage.setItem('jeju_sb_url',url); localStorage.setItem('jeju_sb_key',key); localStorage.setItem('jeju_family_email',email);
+}
+async function connectFamily(mode){
+  const url=document.getElementById('sbUrl').value.trim();
+  const key=document.getElementById('sbKey').value.trim();
+  const email=document.getElementById('familyEmail').value.trim();
+  const password=document.getElementById('familyPassword').value;
+  if(!url||!key||!email||password.length<8){ alert('URL, Publishable Key, 이메일, 8자 이상 비밀번호를 입력해 주세요.'); return; }
+  if(!window.supabase){ alert('공유 기능 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.'); return; }
+  try{
+    setShareStatus('가족 공유방에 연결하는 중…','busy');
+    saveCloudConfig(url,key,email);
+    cloud.client=window.supabase.createClient(url,key);
+    let result;
+    if(mode==='signup') result=await cloud.client.auth.signUp({email,password});
+    else result=await cloud.client.auth.signInWithPassword({email,password});
+    if(result.error) throw result.error;
+    if(!result.data.session){
+      setShareStatus('이메일 확인이 필요합니다. 받은 메일에서 가입을 확인한 뒤 로그인하세요.','busy');
+      alert('공유방 계정이 만들어졌습니다. 이메일 확인 설정이 켜져 있다면 확인 메일을 누른 뒤 로그인해 주세요.');
+      return;
+    }
+    cloud.user=result.data.user; cloud.connected=true;
+    document.getElementById('uploadCloudBtn').style.display='inline-block';
+    document.getElementById('loadCloudBtn').style.display='inline-block';
+    document.getElementById('disconnectBtn').style.display='inline-block';
+    await loadOrCreateCloudState();
+    subscribeCloud();
+    setShareStatus('가족 공유 연결됨 · 사진과 메모가 동기화됩니다','ok');
+    render();
+  }catch(err){
+    console.error(err); cloud.connected=false;
+    setShareStatus('연결 실패: '+(err.message||'설정을 확인해 주세요.'));
+    alert('가족 공유 연결에 실패했습니다. Supabase 설정·SQL·이메일/비밀번호를 확인해 주세요.');
+  }
+}
+async function loadOrCreateCloudState(){
+  const {data:row,error}=await cloud.client.from('trip_state').select('data,updated_at,updated_by').eq('user_id',cloud.user.id).maybeSingle();
+  if(error) throw error;
+  if(row && Array.isArray(row.data)){
+    cloud.applyingRemote=true; data=row.data; saveLocalOnly(); cloud.applyingRemote=false;
+  }else{
+    await uploadCurrentToCloud();
+  }
+}
+async function migrateLocalPhotosToCloud(){
+  if(!cloud.connected) return;
+  let changed=false;
+  for(const d of data) for(const it of d.items||[]) for(let i=0;i<(it.photos||[]).length;i++){
+    const p=it.photos[i];
+    if(typeof p==='string' && p.startsWith('data:image/')){
+      const path=`${cloud.user.id}/${Date.now()}_${Math.random().toString(36).slice(2)}.jpg`;
+      const {error}=await cloud.client.storage.from('trip-photos').upload(path,dataURLToBlob(p),{contentType:'image/jpeg',upsert:false});
+      if(error) throw error;
+      it.photos[i]={cloud:true,path}; changed=true;
+    }
+  }
+  if(changed) saveLocalOnly();
+}
+async function uploadCurrentToCloud(){
+  if(!cloud.connected){ alert('먼저 가족 공유방에 로그인해 주세요.'); return; }
+  try{
+    setShareStatus('현재 일정과 사진을 공유방에 올리는 중…','busy');
+    await migrateLocalPhotosToCloud();
+    const {error}=await cloud.client.from('trip_state').upsert({
+      user_id:cloud.user.id, data, updated_at:new Date().toISOString(), updated_by:cloud.deviceId
+    },{onConflict:'user_id'});
+    if(error) throw error;
+    setShareStatus('가족 공유 연결됨 · 업로드 완료','ok');
+    render();
+  }catch(err){ console.error(err); setShareStatus('공유 저장 실패: '+(err.message||'')); alert('공유방 저장에 실패했습니다. SQL과 Storage 정책을 확인해 주세요.'); }
+}
+function scheduleCloudSave(){
+  clearTimeout(cloud.saveTimer);
+  cloud.saveTimer=setTimeout(()=>uploadCurrentToCloud(),700);
+}
+async function loadCloudNow(){
+  if(!cloud.connected) return;
+  try{ setShareStatus('공유방 내용을 불러오는 중…','busy'); await loadOrCreateCloudState(); render(); setShareStatus('가족 공유 연결됨 · 최신 내용을 불러왔습니다','ok'); }
+  catch(err){ console.error(err); alert('공유방 내용을 불러오지 못했습니다.'); }
+}
+function subscribeCloud(){
+  if(cloud.channel) cloud.client.removeChannel(cloud.channel);
+  cloud.channel=cloud.client.channel('trip-'+cloud.user.id)
+    .on('postgres_changes',{event:'*',schema:'public',table:'trip_state',filter:`user_id=eq.${cloud.user.id}`},payload=>{
+      const row=payload.new; if(!row || row.updated_by===cloud.deviceId || !Array.isArray(row.data)) return;
+      cloud.applyingRemote=true; data=row.data; saveLocalOnly(); render(); cloud.applyingRemote=false;
+      setShareStatus('가족이 수정한 최신 내용이 반영되었습니다','ok');
+    }).subscribe();
+}
+async function disconnectFamily(){
+  try{ if(cloud.channel) await cloud.client.removeChannel(cloud.channel); if(cloud.client) await cloud.client.auth.signOut(); }catch(e){}
+  cloud.client=null; cloud.user=null; cloud.connected=false; cloud.channel=null; cloud.photoCache.clear();
+  document.getElementById('uploadCloudBtn').style.display='none'; document.getElementById('loadCloudBtn').style.display='none'; document.getElementById('disconnectBtn').style.display='none';
+  setShareStatus('현재: 기기 안에만 저장 중'); render();
+}
+function copySetupSql(){
+  navigator.clipboard.writeText(document.getElementById('setupSql').textContent).then(()=>alert('Supabase SQL을 복사했습니다.'));
+}
+
+function resetAll(){ if(confirm('모든 메모·가격·사진이 지워지고 기본 일정으로 돌아갑니다. 진행할까요?')){ data=JSON.parse(JSON.stringify(defaultData)); save(); render(); } }
+
+function switchTab(name){
+  ['plan','food','see','share'].forEach(n=>{
+    document.getElementById('panel-'+n).classList.toggle('active', n===name);
+    document.getElementById('tab-'+n).classList.toggle('active', n===name);
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+loadSavedCloudConfig();
+render();
+</script>
+
+<script>
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch((error) => {
+      console.warn('서비스 워커 등록 실패:', error);
+    });
+  });
+}
+</script>
+
+</body>
+</html>
