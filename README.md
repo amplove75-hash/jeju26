@@ -1,34 +1,65 @@
-# 제주 가족여행 일정 앱
+# 🍊 제주 가족여행 일정 앱 (2026.08.16~19)
 
-2026년 8월 16일~19일 제주 가족여행 일정, 맛집, 비용, 메모와 사진을 관리하는 정적 웹앱입니다.
+2026년 8월 16일(일)~19일(수) 제주 가족여행 + 19일 광주 일정을 가족과 함께 보고 기록하는 정적 웹앱입니다.
+일정·메모·비용·사진을 한 화면에서 관리하고, Supabase를 연결하면 가족 휴대폰끼리 자동으로 동기화됩니다.
+
+- 항공: 8/16 광주 16:30 → 제주 17:25 · 8/19 제주 07:25 → 광주 08:20
+- 숙소: 16일 베데스다 · 17일 돈내코힐스파리조트 · 18일 이화호텔(제주시 도령로 155)
+
+## 화면 구성
+
+| 탭 | 내용 |
+| --- | --- |
+| 📅 일정 | DAY별로 열고 닫는 아코디언 + 시간축 타임라인. 오늘 날짜의 DAY가 자동으로 펼쳐집니다. 각 일정의 `상세`를 누르면 주소·분류·메모·가격·사진 입력칸이 열립니다. |
+| 🍽️ 맛집추천 | DAY별 맛집과 영업시간·위치·추천 메뉴. 일정에 포함된 곳은 ✓ 표시. |
+| 📸 볼거리 | DAY별 명소·체험, 사격장 등 대안 포함. |
+| 📋 전체표 | 4일 전체 일정을 한 표로. 인쇄·PDF 저장, 엑셀(CSV) 내보내기 지원. |
+| 👨‍👩‍👧 가족공유 | Supabase 연결로 여러 기기 동기화(선택). |
 
 ## GitHub에 올리는 방법
 
 1. GitHub에서 새 저장소를 만듭니다. 예: `jeju-family-trip`
 2. 이 폴더의 **내용 전체**를 저장소 최상위에 업로드합니다.
    - 폴더 자체가 아니라 `index.html`, `.github`, `assets` 등이 바로 보이게 올립니다.
+   - 웹으로 올릴 때는 `Add file → Upload files`에서 파일을 드래그하면 됩니다. (`.github` 폴더가 빠지지 않게 주의)
 3. 저장소에서 **Settings → Pages**로 이동합니다.
 4. **Build and deployment → Source**를 `GitHub Actions`로 선택합니다.
-5. `Actions` 탭에서 `Deploy to GitHub Pages`가 완료될 때까지 확인합니다.
+5. `Actions` 탭에서 `Deploy to GitHub Pages`가 초록색이 될 때까지 기다립니다.
 6. 주소는 보통 아래 형식입니다.
    - `https://깃허브아이디.github.io/저장소이름/`
 
-`main` 브랜치에 파일을 다시 올리거나 수정하면 자동으로 재배포됩니다.
+`main` 브랜치에 파일을 다시 올리면 자동으로 재배포됩니다.
 
-## 주요 파일
+## 일정을 수정한 뒤 다시 올릴 때
 
-- `index.html`: 앱 본체
-- `.github/workflows/deploy.yml`: GitHub Pages 자동 배포
-- `manifest.webmanifest`, `sw.js`: 휴대폰 홈 화면 설치 및 기본 오프라인 캐시
-- `SUPABASE_SETUP.md`: 가족 공동 사진·메모 저장 설정
-- `supabase/setup.sql`: Supabase 데이터베이스·사진 저장소 설정
+1. `index.html`을 수정합니다.
+2. `404.html`은 `index.html`과 **같은 내용의 복사본**입니다. 함께 덮어써 주세요.
+3. 가족 휴대폰에 예전 화면이 남아 있으면 `sw.js`의 `CACHE_NAME` 뒤 날짜를 바꿔 올린 뒤, 각자 새로고침하면 최신 화면이 반영됩니다.
+
+## 파일 구조
+
+```
+index.html                     앱 본체 (일정 데이터 포함)
+404.html                       index.html 복사본 (새로고침 시 404 방지)
+manifest.webmanifest, sw.js    홈 화면 설치 + 기본 오프라인 캐시
+assets/icon-192.png, icon-512.png
+.github/workflows/deploy.yml   GitHub Pages 자동 배포
+.nojekyll                      Jekyll 처리 비활성화
+SUPABASE_SETUP.md              가족 공유 설정 안내
+supabase/setup.sql             Supabase 테이블·사진 저장소 SQL
+```
 
 ## 저장 방식
 
 - Supabase 미연결: 각 휴대폰 브라우저에 일정·메모·사진이 따로 저장됩니다.
 - Supabase 연결: 같은 가족 공동 계정으로 로그인한 기기끼리 일정·메모·사진이 동기화됩니다.
-- 브라우저 저장 자료는 브라우저 데이터 삭제 시 사라질 수 있으므로 앱의 `백업 내보내기`를 함께 이용하세요.
+- 브라우저 데이터를 지우면 기록이 사라질 수 있으니, 앱의 `백업 내보내기`(JSON)를 가끔 눌러 두세요.
 
 ## 보안
 
-GitHub에는 Supabase의 **Publishable/anon key만** 사용할 수 있습니다. `secret` 또는 `service_role` 키는 절대로 넣지 마세요. 자세한 설정은 `SUPABASE_SETUP.md`를 확인하세요.
+GitHub에는 Supabase의 **Publishable/anon key만** 사용하세요. `secret`·`service_role` 키는 절대 넣으면 안 됩니다.
+자세한 설정은 `SUPABASE_SETUP.md`와 `supabase/setup.sql`을 확인하세요.
+
+## 참고
+
+맛집·명소의 영업시간과 휴무일은 2026년 8월 기준으로 정리했지만, 임시휴무·재료 소진이 있을 수 있어 방문 직전 지도앱이나 전화로 확인하는 것을 권합니다. 두암동 사격장(GSSC)은 100% 예약제입니다.

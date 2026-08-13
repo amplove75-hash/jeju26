@@ -22,24 +22,57 @@
   .btn:hover{background:#f0f0f0;}
   .btn.warn{color:#d6336c;}
   .btn.key{background:#2d9596;color:#fff;}
-  .day{background:#fff;border-radius:16px;margin-bottom:16px;box-shadow:0 3px 12px rgba(0,0,0,.06);overflow:hidden;}
-  .day-head{background:#2d9596;color:#fff;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;}
-  .day-head h2{font-size:17px;}
-  .day-head .daytot{font-size:12.5px;background:rgba(255,255,255,.22);padding:3px 12px;border-radius:20px;}
-  .items{padding:8px 14px 16px;}
-  .card{border:1px solid #eef1f1;border-radius:12px;padding:12px;margin-top:12px;background:#fcfdfd;}
-  .card .top{display:flex;gap:10px;align-items:flex-start;}
-  .time{flex:0 0 auto;font-weight:800;color:#2d9596;font-size:13px;background:#e6f4f4;padding:3px 8px;border-radius:8px;margin-top:2px;min-width:46px;text-align:center;}
-  .titlewrap{flex:1;}
-  .titlewrap input.title{width:100%;border:none;background:transparent;font-size:15.5px;font-weight:700;color:#2b2b2b;padding:2px 0;border-bottom:1px dashed transparent;}
+  /* ===== DAY 아코디언 ===== */
+  .day{background:#fff;border-radius:16px;margin-bottom:12px;box-shadow:0 3px 12px rgba(0,0,0,.06);overflow:hidden;}
+  .day-head{width:100%;border:none;font-family:inherit;text-align:left;background:#2d9596;color:#fff;padding:13px 15px;display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+  .day-head:hover{filter:brightness(1.06);}
+  .day-head .dh-left{flex:1;min-width:0;}
+  .day-head .dayname{display:block;font-size:16.5px;font-weight:800;line-height:1.3;}
+  .day-head .dtag{display:block;font-size:11.5px;opacity:.92;font-weight:600;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .day-head .dh-right{display:flex;align-items:center;gap:8px;flex:0 0 auto;}
+  .day-head .daytot{font-size:11.5px;background:rgba(255,255,255,.22);padding:3px 10px;border-radius:20px;white-space:nowrap;}
+  .day-head .chev{font-size:12px;transition:transform .25s;display:inline-block;}
+  .day.open .day-head .chev{transform:rotate(180deg);}
+  .day .items{display:none;padding:13px 14px 14px;}
+  .day.open .items{display:block;}
+  .day.today .day-head{background:linear-gradient(135deg,#2d9596,#1c7273);}
+  .day-head .todaymark{font-size:10px;background:#ffd45e;color:#6b4b00;font-weight:800;padding:2px 6px;border-radius:8px;margin-left:5px;vertical-align:middle;}
+
+  /* ===== 타임라인 ===== */
+  .tl{position:relative;}
+  .tl-item{display:grid;grid-template-columns:44px 22px 1fr;align-items:stretch;}
+  .tl-time{font-size:12.5px;font-weight:800;color:#2d9596;text-align:right;padding:10px 7px 0 0;outline:none;border-radius:6px;white-space:nowrap;}
+  .tl-time:focus{background:#e6f4f4;}
+  .tl-time:empty::before{content:"--:--";color:#c8d6d6;}
+  .tl-rail{position:relative;display:flex;justify-content:center;}
+  .tl-rail::before{content:"";position:absolute;left:50%;transform:translateX(-50%);top:0;bottom:0;width:2px;background:#e6eeee;}
+  .tl-item:first-child .tl-rail::before{top:15px;}
+  .tl-item:last-child .tl-rail::before{bottom:auto;height:15px;}
+  .tl-dot{position:relative;z-index:1;width:11px;height:11px;border-radius:50%;background:#2d9596;margin-top:10px;box-shadow:0 0 0 3px #fff;flex:0 0 auto;}
+  .tl-body{min-width:0;padding:0 0 11px 8px;}
+  .card{border:1px solid #eef1f1;border-left:4px solid #2d9596;border-radius:11px;background:#fcfdfd;padding:9px 11px;}
+  .card.open{background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.05);}
+  .card .top{display:flex;gap:8px;align-items:flex-start;}
+  .titlewrap{flex:1;min-width:0;}
+  .titlewrap input.title{width:100%;border:none;background:transparent;font-size:14.5px;font-weight:700;color:#2b2b2b;padding:1px 0;border-bottom:1px dashed transparent;}
   .titlewrap input.title:focus{outline:none;border-bottom:1px dashed #2d9596;}
-  .meta{font-size:12px;color:#e07b39;margin-top:3px;}
-  .move{display:inline-block;font-size:11px;padding:1px 8px;border-radius:12px;margin-top:4px;background:#eef2f7;color:#5a6b7d;font-weight:700;}
-  .rowbtns{display:flex;flex-direction:column;gap:3px;align-items:center;}
-  .rowbtns button{background:#eef4f4;border:none;border-radius:6px;width:26px;height:22px;font-size:12px;cursor:pointer;color:#2d9596;line-height:1;}
+  .meta{font-size:11.5px;color:#e07b39;margin-top:3px;line-height:1.45;}
+  .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;}
+  .chip{font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:10px;background:#eef2f7;color:#5a6b7d;}
+  .chip.tp{background:#e6f4f4;color:#2d9596;}
+  .chip.mo{background:#eef2f7;color:#5a6b7d;}
+  .chip.mm{background:#fff4e8;color:#c9722b;}
+  .chip.ph{background:#eef7ff;color:#1c7ed6;}
+  .chip.pr{background:#fdeef2;color:#d6336c;}
+  .rowbtns{display:flex;gap:3px;align-items:center;flex:0 0 auto;}
+  .rowbtns button{background:#eef4f4;border:none;border-radius:6px;width:24px;height:22px;font-size:11px;cursor:pointer;color:#2d9596;line-height:1;}
   .rowbtns button:hover{background:#d9ebeb;}
   .rowbtns .rm{color:#d6336c;background:#fdeef2;}
-  .fields{margin-top:10px;display:flex;flex-direction:column;gap:8px;}
+  .cardfoot{display:flex;align-items:center;gap:6px;margin-top:8px;}
+  .detbtn{flex:1;min-width:0;border:1px dashed #d8e4e4;background:#f7fbfb;color:#5a8180;border-radius:8px;padding:5px;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit;}
+  .detbtn:hover{background:#ecf5f5;color:#2d9596;}
+  .fields{margin-top:10px;display:none;flex-direction:column;gap:8px;}
+  .card.open .fields{display:flex;}
   .fld label{font-size:11.5px;color:#999;font-weight:700;display:block;margin-bottom:2px;}
   textarea.memo{width:100%;border:1px solid #e2e8e8;border-radius:8px;padding:7px 9px;font-size:13px;font-family:inherit;resize:vertical;min-height:38px;}
   input.loc{width:100%;border:1px solid #e2e8e8;border-radius:8px;padding:6px 9px;font-size:13px;}
@@ -92,6 +125,28 @@
   .reco-cat .rmap{white-space:nowrap;font-size:11.5px;font-weight:700;color:#1c7ed6;text-decoration:none;background:#e7f1fd;padding:5px 9px;border-radius:8px;margin-top:2px;}
   .reco-cat .rmap:hover{background:#d5e8fb;}
 
+  /* ===== 전체 일정표 ===== */
+  .tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid #eef2f2;border-radius:10px;}
+  table.plan{border-collapse:collapse;width:100%;min-width:700px;font-size:12px;background:#fff;}
+  table.plan th{background:#2d9596;color:#fff;padding:8px 7px;font-size:11.5px;white-space:nowrap;text-align:left;}
+  table.plan td{border-bottom:1px solid #f0f4f4;padding:7px;vertical-align:top;line-height:1.45;}
+  table.plan tr.dayrow td{background:#e6f4f4;color:#1c7273;font-weight:800;font-size:12.5px;border-bottom:1px solid #cfe4e4;}
+  table.plan td.t{white-space:nowrap;font-weight:800;color:#2d9596;}
+  table.plan td.cat,table.plan td.mvc{white-space:nowrap;font-size:11.5px;color:#5a6b7d;}
+  table.plan td.tt{font-weight:700;min-width:120px;}
+  table.plan td.info{color:#8a7a6a;font-size:11px;min-width:200px;}
+  table.plan td.pr{text-align:right;white-space:nowrap;}
+  table.plan tr.sumrow td{background:#fff1f4;color:#d6336c;font-weight:800;}
+  @media print{
+    body{padding:0;background:#fff;}
+    header,.summary,.tabs,.toolbar,.tip,footer,.saved{display:none!important;}
+    .panel{display:none!important;}
+    #panel-table{display:block!important;}
+    .reco{box-shadow:none;padding:0;}
+    .tblwrap{overflow:visible;border:none;}
+    table.plan{min-width:0;font-size:10px;}
+    table.plan th{background:#2d9596!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  }
   .sharebox{background:#fff;border-radius:16px;padding:16px 18px;margin-bottom:16px;box-shadow:0 3px 12px rgba(0,0,0,.06);}
   .sharebox h3{font-size:16px;color:#ff6a88;margin-bottom:5px;}
   .sharebox .sub{font-size:12px;color:#777;margin-bottom:12px;}
@@ -132,7 +187,8 @@
   <header>
     <h1>🍊 제주 가족여행 일정</h1>
     <p>2026. 8. 16(일) ~ 8. 19(수) · 아이와 함께</p>
-    <div class="stay">🏨 16일 베데스다 · 17일 돈내코힐스파 · 18일 베데스다</div>
+    <div class="stay">🏨 16일 베데스다 · 17일 돈내코힐스파 · 18일 이화호텔</div>
+    <div class="stay">✈️ 8/16 광주 16:30 → 제주 17:25 · 8/19 제주 07:25 → 광주 08:20</div>
   </header>
 
   <div class="summary">
@@ -145,16 +201,22 @@
     <button id="tab-plan" class="active" onclick="switchTab('plan')">📅 일정</button>
     <button id="tab-food" onclick="switchTab('food')">🍽️ 맛집추천</button>
     <button id="tab-see" onclick="switchTab('see')">📸 볼거리</button>
+    <button id="tab-table" onclick="switchTab('table')">📋 전체표</button>
     <button id="tab-share" onclick="switchTab('share')">👨‍👩‍👧 가족공유</button>
   </div>
 
   <!-- ===== 일정 탭 ===== -->
   <div id="panel-plan" class="panel active">
     <div class="tip">
-      🚙 <b>8월 17일과 18일은 지인 차량으로 이동</b>해요. 18일 저녁 베데스다 숙소에 차량을 두고, 19일 새벽에는 예약한 택시로 제주공항에 이동합니다.
+      🚙 <b>8월 17일과 18일은 지인 차량으로 이동</b>해요. 18일 저녁 이화호텔(제주시 도령로 155)에 차량을 두고, 19일 새벽에는 예약한 택시로 제주공항에 이동합니다. 이화호텔은 공항에서 차로 약 5~10분 거리예요.
+    </div>
+    <div class="tip" style="border-left-color:#ff6a88;background:#fff3f6;color:#7a4a58">
+      👆 <b>DAY 카드를 누르면 그날 일정이 펼쳐져요.</b> 각 일정의 <b>상세</b> 버튼을 누르면 메모·사진·가격·주소를 적을 수 있어요.
     </div>
 
     <div class="toolbar">
+      <button class="btn" onclick="setAllDays(true)">⬇️ 모두 펼치기</button>
+      <button class="btn" onclick="setAllDays(false)">⬆️ 모두 접기</button>
       <button class="btn key" onclick="exportData()">💾 백업 내보내기</button>
       <button class="btn" onclick="document.getElementById('importFile').click()">📂 백업 불러오기</button>
       <button class="btn" onclick="exportCSV()">📊 엑셀(CSV)</button>
@@ -181,12 +243,16 @@
 
       <div class="area-head"><span class="pin">📅</span><span class="nm">DAY 2 · 8/17 (제주시 → 서부 → 서귀포)</span><span class="ln"></span></div>
       <div class="reco-cat"><ul>
-        <li><div class="info"><div class="name">제주태진해장국 아라점 <span class="badge on">✓ DAY2 아침</span></div><div class="desc">🕐 06:00~15:00(화 07:00~14:00) · 📍제주여중고 맞은편, 구산로 49 · ⭐ 소목뼈해장국·소고기해장국·어린이해장국</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=제주태진해장국 아라점">지도</a></li>
+        <li><div class="info"><div class="name">우진해장국 <span class="badge on">✓ DAY2 07:40</span></div><div class="desc">🕐 본관 06:00~22:00(별관 08:00~16:00·화 휴무) · 📍제주 원도심 서사로 11, 서부 가는 길목 · ⭐ 고사리육개장·몸국·녹두빈대떡 · 🅿️ 맞은편 공영주차장 1시간 무료</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=우진해장국">지도</a></li>
+        <li><div class="info"><div class="name">픽업(PICK UP) <span class="badge on">✓ DAY2 08:25</span></div><div class="desc">🥐 우진해장국에서 도보 약 3분 · 📍제주시 남성로 167 · ⭐ 빵·커피 테이크아웃 · 오픈 시간은 방문 직전 확인</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=제주 픽업 남성로">지도</a></li>
+        <li><div class="info"><div class="name">번네식당 <span class="badge">DAY2 점심 대안</span></div><div class="desc">🕐 10:00~15:30(L.O.15:00), 수 휴무 · 📍안덕 화순, 산방산에서 차 약 5분 · ⭐ 뼈없는 은갈치조림·은갈치통구이·성게미역국</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=번네식당">지도</a></li>
+        <li><div class="info"><div class="name">보름숲 <span class="badge">DAY2 저녁 대안</span></div><div class="desc">🕐 12:00~21:30, 브레이크 14:30~16:30(L.O.20:10) · 📍중문 회수동 1100로 255 · ⭐ 흑돼지·한우 세트(2인 7~8만원대) · 정원뷰 · 예약 권장</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=보름숲 제주">지도</a></li>
+        <li><div class="info"><div class="name">제주태진해장국 아라점 <span class="badge">DAY2 아침 대안</span></div><div class="desc">🕐 06:00~15:00(화 07:00~14:00) · 📍제주여중고 맞은편, 구산로 49 · ⭐ 소목뼈해장국·소고기해장국·어린이해장국</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=제주태진해장국 아라점">지도</a></li>
         <li><div class="info"><div class="name">한림칼국수 제주본점 <span class="badge on">✓ DAY2 점심</span></div><div class="desc">🕐 평일 08:00~19:30(L.O.19:00), 일 15:30 마감, 수 휴무 · 📍한림항 인근 한림해안로 141 · ⭐ 보말칼국수·영양보말죽·매생이바당전</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=한림칼국수 제주본점">지도</a></li>
         <li><div class="info"><div class="name">춘심이네 본점 <span class="badge on">✓ DAY2 17:40</span></div><div class="desc">🕐 10:30~21:00(L.O.20:20), 연중무휴 안내 · 📍안덕면 창천중앙로24번길 16 · ⭐ 통갈치구이·갈치조림</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=춘심이네 본점">지도</a></li>
         <li><div class="info"><div class="name">서귀포 매일올레시장 <span class="badge on">✓ DAY2 19:20</span></div><div class="desc">🕐 점포별 상이, 보통 07:00~21:00 · 📍서귀포시 중앙로62번길 18 · ⭐ 꽁치김밥·오메기떡·흑돼지롤카츠</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=서귀포 매일올레시장">지도</a></li>
         <li><div class="info"><div class="name">옥돔식당 <span class="badge">대정 대안</span></div><div class="desc">🕐 11:00~15:00(L.O.14:30), 수 휴무·재료 소진 마감 · 📍모슬포항/대정오일장 인근 신영로36번길 62 · ⭐ 보말칼국수 단일 메뉴</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=옥돔식당 대정">지도</a></li>
-        <li><div class="info"><div class="name">중문수두리보말칼국수 <span class="badge">중문 대안</span></div><div class="desc">🕐 08:00~16:00 전후, 화 휴무 · 📍중문관광단지 인근 천제연로 192 · ⭐ 톳보말칼국수·성게전복죽</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=중문수두리보말칼국수">지도</a></li>
+        <li><div class="info"><div class="name">중문수두리보말칼국수 <span class="badge">DAY2 간식 대안</span></div><div class="desc">🕐 08:00~16:00, 화 휴무(18일 불가) · 📍중문관광단지 인근 천제연로 192 · ⏳ 신창에서 40~45분이라 15:15 전 출발 필요 · ⭐ 톳보말칼국수·성게전복죽</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=중문수두리보말칼국수">지도</a></li>
         <li><div class="info"><div class="name">바다어멍 서귀포올레시장본점 <span class="badge">서귀포 대안</span></div><div class="desc">🕐 07:00~21:40~22:00(L.O.21:00), 화 휴무 안내 · 📍올레시장 근처 명동로 45 · ⭐ 통갈치구이·순살갈치조림·전복뚝배기</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=바다어멍 서귀포올레시장본점">지도</a></li>
       </ul></div>
 
@@ -195,7 +261,19 @@
         <li><div class="info"><div class="name">섭지해녀의집 <span class="badge on">✓ DAY3 08:40</span></div><div class="desc">🕐 07:30~18:30 · 📍섭지코지 입구·아쿠아플라넷 인근, 섭지코지로 95 · ⭐ 성게미역국·전복죽·겡이죽</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=섭지해녀의집">지도</a></li>
         <li><div class="info"><div class="name">성산봄죽칼국수 신산리 본점 <span class="badge on">✓ DAY3 13:00</span></div><div class="desc">🕐 화요일 기준 08:00~15:30 / 16:30~20:00(L.O.19:30), 일·공휴일 휴무 안내 · 📍아쿠아플라넷 차 약 15분, 환해장성로 33 · ⭐ 유채전복죽·보말죽·보말칼국수</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=성산봄죽칼국수 신산리 본점">지도</a></li>
         <li><div class="info"><div class="name">네거리식당 <span class="badge">서귀포 대안</span></div><div class="desc">🕐 07:00~21:40 · 📍서귀포 시내/올레시장 인근, 서문로29번길 20 · ⭐ 갈치국·갈치구이·성게미역국</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=네거리식당 서귀포">지도</a></li>
+        <li><div class="info"><div class="name">팔복만두 <span class="badge on">✓ DAY3 15:10</span></div><div class="desc">🕐 11:00~18:00, 재료 소진 시 조기 마감 · 📍동문시장 옆 관덕로 11-1(성산에서 약 1시간) · ⭐ 팔복만둣국·고기듬뿍만두·한라산표고찐빵 · 🅿️ 옆 공영주차장</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=팔복만두">지도</a></li>
         <li><div class="info"><div class="name">먹돌고기국수 제주본점 <span class="badge on">✓ DAY3 18:10</span></div><div class="desc">🕐 08:00~20:00~20:30(L.O.19:30) · 📍제주공항 도보 약 5분, 공항로1길 14 · ⭐ 고기국수·육전·돔베고기</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=먹돌고기국수 제주본점">지도</a></li>
+      </ul></div>
+
+      <div class="area-head"><span class="pin">📅</span><span class="nm">DAY 4 · 8/19 (광주 북구·두암동)</span><span class="ln"></span></div>
+      <div class="reco-cat"><ul>
+        <li><div class="info"><div class="name">영명국밥 <span class="badge on">✓ DAY4 08:50 아침</span></div><div class="desc">🕐 일~목 05:00~익일 02:30(금·토 24시간) → 아침 식사 가능 · 📍광산구 송정로8번길 5, 광주공항에서 차 약 7분 · ⭐ 암뽕순대국밥·살고기국밥·콩나물국밥 · 1960년부터 이어온 노포</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=영명국밥 광주송정">지도</a></li>
+        <li><div class="info"><div class="name">현대국밥 · 시장국밥집 <span class="badge">공항 근처 아침 대안</span></div><div class="desc">🍲 같은 송정 국밥거리(송정로8번길 3 / 광산로30번길 65) · 웨이팅 있으면 옆집으로 · 이른 아침부터 영업하는 편</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=광주송정 국밥거리">지도</a></li>
+        <li><div class="info"><div class="name">텐진야끼니꾸 용봉점 <span class="badge on">✓ DAY4 17:40 저녁</span></div><div class="desc">🥩 일본식 야끼니꾸(와규 화로구이) · 🕐 17:00~01:00(L.O.00:30), 월 휴무 → 19일 영업 · 📍북구 용봉택지로 86, 두암동에서 차 약 10분 · 💰 와규특선세트 2인 49,900원·야끼니꾸세트 2~3인 59,900원 · 🅿️ 무료주차</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=텐진야끼니꾸 용봉점">지도</a></li>
+        <li><div class="info"><div class="name">야끼니꾸 카나야 동명점 <span class="badge">일식 고기 대안</span></div><div class="desc">🥩 동명동 감성 야끼니꾸 · 📍동구 동명로26번길 29-3, 두암동에서 차 약 15분 · 영업시간·예약은 방문 전 확인</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=야끼니꾸 카나야 동명점">지도</a></li>
+        <li><div class="info"><div class="name">윤가츠당 용봉점 <span class="badge">아이 동반 일식</span></div><div class="desc">🍱 수제 생등심·치즈 돈가츠(10,900~12,900원) · 🕐 10:20~20:00, 화 휴무 · 📍북구 효산로 26, 두암동에서 차 약 10분 · 고기구이가 부담될 때 좋은 선택</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=윤가츠당 용봉점">지도</a></li>
+        <li><div class="info"><div class="name">무등콩물국수팥죽 <span class="badge on">✓ DAY4 11:50 점심</span></div><div class="desc">🥣 저녁이 고기라 점심은 가볍게 · 📍북구 면앙로155번길 6, 두암동에서 차 약 5분 · 🔁 대안 뼈통묵은지감자탕 두암점(탁영로 8)</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=무등콩물국수팥죽">지도</a></li>
+        <li><div class="info"><div class="name">말바우시장 먹거리 <span class="badge">시장 간식</span></div><div class="desc">🛍️ 북구 서방로81번길 27 · 장날 2·4·7·9일(19일 해당) · 보리밥·팥죽 뷔페 등 간단한 간식</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=말바우시장">지도</a></li>
       </ul></div>
     </div>
   </div>
@@ -235,9 +313,35 @@
           <li><div class="info"><div class="name">도두봉 <span class="badge on">✓ DAY3 노을</span></div><div class="desc">정상까지 약 15분 · 날씨와 체력에 따라 진행</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=도두봉">지도</a></li>
         </ul>
       </div>
+
+      <div class="area-head"><span class="pin">📅</span><span class="nm">DAY 4 · 8/19 (광주 북구·두암동)</span><span class="ln"></span></div>
+      <div class="reco-cat">
+        <ul>
+          <li><div class="info"><div class="name">GSSC 광주스포츠슈팅센터 <span class="badge on">✓ DAY4 13:00</span></div><div class="desc">🎯 두암동 실내 비비탄 사격장 · 북구 월동로 24 · 13:00~22:00 · 100% 네이버 예약제 · 1시간 15,000원~(장비대여 +15,000원)</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=광주스포츠슈팅센터">지도</a></li>
+          <li><div class="info"><div class="name">재미삼아야구사격장 <span class="badge">사격 대안</span></div><div class="desc">⚾ 야구+사격을 함께 즐기는 오락형 · 북구 우치로100번길 4 · 두암동에서 차 약 10분 · 아이와 가볍게</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=재미삼아야구사격장">지도</a></li>
+          <li><div class="info"><div class="name">히트사격장 <span class="badge">사격 대안</span></div><div class="desc">🎯 북구 양산로 20-1 · 두암동에서 차 약 15분 · 운영시간은 전화 확인 권장</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=히트사격장 광주">지도</a></li>
+          <li><div class="info"><div class="name">광주패밀리랜드 · 동물원 <span class="badge on">✓ DAY4 14:40</span></div><div class="desc">🎡 놀이기구+동물원 · 북구 우치로 677 · 두암동에서 차 약 15분 · 여름 운영시간 확인</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=광주패밀리랜드">지도</a></li>
+          <li><div class="info"><div class="name">국립광주과학관 <span class="badge">실내 대안</span></div><div class="desc">🔬 어린이과학관·별빛천문대 · 북구 첨단과기로 235 · 비 오거나 더울 때 최적</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=국립광주과학관">지도</a></li>
+          <li><div class="info"><div class="name">광주호 호수생태원 <span class="badge">산책 대안</span></div><div class="desc">🌿 호수 산책로·습지 · 북구 충효샘길 7(주차장) · 두암동에서 차 약 20분 · 무료</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=광주호호수생태원">지도</a></li>
+          <li><div class="info"><div class="name">말바우시장 <span class="badge on">✓ DAY4 10:50</span></div><div class="desc">🛍️ 북구 서방로81번길 27 · 장날 2·4·7·9일 · 사격장 오픈 전 시간 보내기 좋음</div></div><a class="rmap" target="_blank" href="https://map.kakao.com/?q=말바우시장">지도</a></li>
+        </ul>
+      </div>
     </div>
   </div>
 
+
+  <!-- ===== 전체 일정표 탭 ===== -->
+  <div id="panel-table" class="panel">
+    <div class="reco">
+      <h3>📋 전체 일정표</h3>
+      <div class="sub">8/16~8/19 전체 일정을 한 표로 정리했어요. 일정 탭에서 수정하면 이 표도 바로 바뀝니다. 표가 넓으면 좌우로 밀어서 보세요.</div>
+      <div class="toolbar" style="justify-content:flex-start">
+        <button class="btn key" onclick="window.print()">🖨️ 인쇄 · PDF 저장</button>
+        <button class="btn" onclick="exportCSV()">📊 엑셀(CSV)</button>
+      </div>
+      <div class="tblwrap" id="tableView"></div>
+    </div>
+  </div>
 
   <!-- ===== 가족공유 탭 ===== -->
   <div id="panel-share" class="panel">
@@ -306,61 +410,81 @@ using (bucket_id = 'trip-photos' and (storage.foldername(name))[1] = auth.uid():
     </div>
   </div>
 
-  <footer>기본은 이 브라우저에 자동 저장 · 가족공유 연결 시 일정·메모·사진이 클라우드 동기화됩니다 🌊</footer>
+  <footer>기본은 이 브라우저에 자동 저장 · 가족공유 연결 시 일정·메모·사진이 클라우드 동기화됩니다 🌊<br>
+    <span style="font-size:10.5px;color:#bbb">버전 2026.08.13 · 화면이 예전 그대로면 새로고침해 주세요</span></footer>
 </div>
 
 <div class="lightbox" id="lightbox" onclick="this.style.display='none'"><img id="lightimg" src=""></div>
 <div class="saved" id="savedToast">저장됨 ✓</div>
 
 <script>
-const STORAGE_KEY = 'jeju_trip_2026_v9_family_share';
+const STORAGE_KEY = 'jeju_trip_2026_v10_ewha_timeline';
+const TRIP_DATES = ['2026-08-16','2026-08-17','2026-08-18','2026-08-19'];
+const OPEN_KEY = 'jeju_open_days_v10';
 const typeOptions = [['see','자연'],['food','맛집'],['play','체험'],['cafe','카페'],['move','이동'],['stay','숙소']];
 const moveOptions = [['','—'],['taxi','🚕 택시'],['car','🚙 지인 차량'],['walk','🚶 도보']];
 const moveName = {taxi:'🚕 택시',car:'🚙 지인 차량',walk:'🚶 도보'};
 
 const defaultData = [
-  {day:"DAY 1 · 8/16 (일)", tag:"도착 · 동제주(베데스다)", items:[
-    {time:"17:20", title:"제주공항 도착", type:"move", mv:"", loc:"제주국제공항", meta:"광주 16:30 출발 → 17:20 도착 · 수하물 찾기"},
+  {day:"DAY 1 · 8/16 (일)", tag:"광주 16:30 → 제주 17:25 · 동제주(베데스다)", items:[
+    {time:"15:30", title:"광주공항 도착 · 수속", type:"move", mv:"", loc:"광주공항", meta:"✈️ 국내선은 최소 40분 전 도착 · 짐 부치고 게이트 이동"},
+    {time:"16:30", title:"광주 출발 ✈️ (→ 제주)", type:"move", mv:"", loc:"광주공항", meta:"광주 16:30 출발 · 비행 약 55분"},
+    {time:"17:25", title:"제주공항 도착 · 짐 찾기", type:"move", mv:"", loc:"제주국제공항", meta:"제주 17:25 도착 · 수하물 수령 약 15분 후 택시 탑승"},
     {time:"18:00", title:"베데스다 체크인", type:"stay", mv:"taxi", loc:"제주시 아연로 113-22 (1층)", meta:"공항에서 동쪽 약 20분 · 택시 · 짐 풀고 휴식"},
     {time:"19:00", title:"저녁 · 대접받음 🙏", type:"food", mv:"", loc:"", meta:"지인/가족 대접 · 별도 예약 없음"},
     {time:"20:30", title:"동문시장 야시장", type:"play", mv:"taxi", loc:"제주시 관덕로 14", meta:"🕐 하절기 약 19:00~24:00 · 📍제주시 관덕로 14, 8번 게이트 · ⭐ 흑돼지말이·딱새우·전복버터밥"},
   ]},
-  {day:"DAY 2 · 8/17 (월)", tag:"지인 차량 · 아라동 아침 → 서부해안 → 안덕 → 서귀포", items:[
-    {time:"07:25", title:"체크아웃 준비 · 짐 싣기", type:"stay", mv:"", loc:"베데스다 (제주시 아연로 113-22)", meta:"짐을 지인 차량에 싣고 아라동 아침 식사로 이동"},
-    {time:"08:00", title:"아침 · 제주태진해장국 아라점", type:"food", mv:"car", loc:"제주시 구산로 49 1층", meta:"🕐 06:00~15:00(화 07:00~14:00) · 📍제주여중고 맞은편, 베데스다에서 차 약 10분 · ⭐ 소목뼈해장국·소고기해장국·어린이해장국"},
-    {time:"08:45", title:"지인 차량으로 서부권 출발", type:"move", mv:"car", loc:"제주태진해장국 아라점 → 애월 한담해안산책로", meta:"식사 후 애월로 이동 · 차 안 짐 확인"},
+  {day:"DAY 2 · 8/17 (월)", tag:"지인 차량 · 원도심 아침 → 서부해안 → 안덕 → 서귀포", items:[
+    {time:"07:15", title:"체크아웃 준비 · 짐 싣기", type:"stay", mv:"", loc:"베데스다 (제주시 아연로 113-22)", meta:"짐을 지인 차량에 싣고 제주 원도심으로 이동"},
+    {time:"07:40", title:"아침 · 우진해장국 (고사리육개장)", type:"food", mv:"car", loc:"제주시 서사로 11", meta:"🕐 본관 06:00~22:00(별관 08:00~16:00, 화 휴무) · 📍제주 원도심, 베데스다에서 차 약 15분 · 서부로 가는 길목 · ⭐ 고사리육개장·몸국·사골해장국 · 🅿️ 맞은편 공영주차장 식사 시 1시간 무료 · ⏳ 오픈런 추천"},
+    {time:"08:25", title:"픽업(PICK UP) · 빵·커피 테이크아웃", type:"cafe", mv:"walk", loc:"제주시 남성로 167", meta:"☕ 우진해장국에서 도보 약 3분 · 차 안에서 먹을 빵과 커피 포장 · 오픈 시간이 늦을 수 있어 방문 직전 지도앱에서 확인"},
+    {time:"08:00", title:"아침 대안 · 제주태진해장국 아라점", type:"food", mv:"car", loc:"제주시 구산로 49 1층", meta:"🔁 우진해장국과 둘 중 하나만 · 🕐 06:00~15:00(화 07:00~14:00) · 📍제주여중고 맞은편, 베데스다에서 차 약 10분 · ⭐ 소목뼈해장국·소고기해장국·어린이해장국"},
+    {time:"08:45", title:"지인 차량으로 서부권 출발", type:"move", mv:"car", loc:"제주 원도심 → 애월 한담해안산책로", meta:"식사 후 애월로 이동 · 차 안 짐 확인 · 원도심에서 애월까지 약 30분"},
     {time:"10:00", title:"애월 한담해안 산책로 & 카페", type:"cafe", mv:"car", loc:"제주시 애월읍 한담해안산책로", meta:"오션뷰 산책 · 카페는 한 곳만 골라 50~60분 머물기"},
     {time:"11:40", title:"점심 · 한림칼국수 제주본점", type:"food", mv:"car", loc:"제주시 한림읍 한림해안로 141", meta:"🕐 평일 08:00~19:30(L.O.19:00), 수 휴무 · 📍한림항 인근 · ⭐ 보말칼국수·영양보말죽·매생이바당전"},
+    {time:"12:10", title:"점심 대안 · 번네식당 (은갈치조림)", type:"food", mv:"car", loc:"서귀포시 안덕면 일주서로 1606-10", meta:"🔁 한림칼국수와 둘 중 하나만 · 🕐 10:00~15:30(L.O.15:00), 수 휴무 → 17일(월) 영업 · 📍화순·산방산에서 차 약 5분 · ⭐ 뼈없는 은갈치조림·은갈치통구이·성게미역국 · 🅿️ 가게 앞 무료주차 · 이 집을 고르면 오전에 서부해안을 짧게 보고 안덕으로 내려와야 해요"},
     {time:"13:00", title:"협재해변 & 한림공원", type:"see", mv:"car", loc:"제주시 한림읍 한림로 300", meta:"물놀이와 한림공원 중 가족 컨디션에 따라 비중 조절"},
     {time:"15:20", title:"신창풍차해안도로 드라이브", type:"see", mv:"car", loc:"제주시 한경면 신창리", meta:"풍차·바다 포토 스폿 · 약 30~40분"},
+    {time:"15:40", title:"간식 대안 · 중문수두리보말칼국수", type:"food", mv:"car", loc:"서귀포시 천제연로 192", meta:"🔁 시간 여유 있을 때만 · 🕐 08:00~16:00, 화 휴무(18일은 휴무라 17일에만 가능) · ⏳ 신창에서 중문까지 약 40~45분이라 15:15 전에는 출발해야 마감 전 도착 · ⭐ 톳보말칼국수·성게전복죽"},
     {time:"16:20", title:"산방산 · 용머리해안", type:"see", mv:"car", loc:"서귀포시 안덕면 산방로", meta:"용머리해안은 물때·기상에 따라 통제될 수 있어 당일 확인"},
     {time:"17:40", title:"저녁 · 춘심이네 본점 (통갈치구이)", type:"food", mv:"car", loc:"서귀포시 안덕면 창천중앙로24번길 16", meta:"🕐 10:30~21:00(L.O.20:20) · 📍산방산에서 중문 방향 · ⭐ 통갈치구이·갈치조림 · 성수기 대기 확인"},
+    {time:"17:50", title:"저녁 대안 · 보름숲 (숲뷰 고깃집)", type:"food", mv:"car", loc:"서귀포시 1100로 255", meta:"🔁 춘심이네와 둘 중 하나만 · 🕐 12:00~21:30, 브레이크 14:30~16:30(L.O.20:10) · 📍중문 회수동, 산방산에서 차 약 20분 · 돈내코 숙소까지 약 25분 · ⭐ 흑돼지·한우 세트(2인 7~8만원대) · 정원뷰 · 예약 권장"},
     {time:"19:20", title:"서귀포 매일올레시장 · 간식/구경", type:"food", mv:"car", loc:"서귀포시 중앙로62번길 18", meta:"🕐 점포별 상이, 보통 07:00~21:00 · 📍서귀포 시내 · ⭐ 꽁치김밥·오메기떡·흑돼지롤카츠"},
     {time:"20:20", title:"돈내코힐스파리조트 체크인", type:"stay", mv:"car", loc:"서귀포시 돈내코로 180", meta:"☎ 064-762-8400 · 올레시장 약 20분 · 다음 날 07:40 출발 준비"},
   ]},
-  {day:"DAY 3 · 8/18 (화)", tag:"지인 차량 · 서귀포 → 성산 수족관 → 제주시", items:[
+  {day:"DAY 3 · 8/18 (화)", tag:"지인 차량 · 서귀포 → 성산 수족관 → 제주시(이화호텔)", items:[
     {time:"07:40", title:"체크아웃 · 성산으로 출발", type:"move", mv:"car", loc:"돈내코힐스파리조트 → 성산읍", meta:"짐을 지인 차량에 싣고 성산으로 바로 출발"},
     {time:"08:40", title:"아침 · 섭지해녀의집 (성게미역국)", type:"food", mv:"car", loc:"서귀포시 성산읍 섭지코지로 95", meta:"🕐 07:30~18:30 · 📍섭지코지 입구·아쿠아플라넷 인근 · ⭐ 성게미역국·전복죽·겡이죽"},
     {time:"09:40", title:"아쿠아플라넷 제주 · 수족관 관람", type:"play", mv:"car", loc:"서귀포시 성산읍 섭지코지로 95", meta:"🐠 아쿠아리움과 오션아레나 관람 · 체험 포함 약 2~3시간 예상"},
     {time:"12:30", title:"수족관 관람 마무리 · 신산리로 이동", type:"move", mv:"car", loc:"아쿠아플라넷 제주 → 성산봄죽칼국수 신산리 본점", meta:"아쿠아플라넷에서는 점심을 먹지 않고 지인 차량으로 이동 · 카카오맵 경로 확인"},
     {time:"13:00", title:"점심 · 성산봄죽칼국수 (신산리 본점)", type:"food", mv:"car", loc:"성산봄죽칼국수 신산리 본점", meta:"🕐 화 08:00~15:30 / 16:30~20:00(L.O.19:30), 일·공휴일 휴무 안내 · 📍아쿠아플라넷 차 약 15분 · ⭐ 유채전복죽·보말죽·보말칼국수"},
     {time:"14:00", title:"성산 → 제주시 이동", type:"move", mv:"car", loc:"성산봄죽칼국수 신산리 본점 → 제주시", meta:"지인 차량으로 제주시 이동 · 교통상황에 따라 해안도로 또는 빠른 길 선택"},
-    {time:"15:30", title:"선물 · 유라케 오메기떡 + 모찌마루", type:"food", mv:"car", loc:"용해로 114 / 공항로1길 1", meta:"📍공항·용담권 선물 동선 · ⭐ 오메기떡·과일모찌 · 매장별 영업시간과 당일 품절 여부 확인"},
+    {time:"15:10", title:"간식 · 팔복만두 (만둣국·만두 포장)", type:"food", mv:"car", loc:"제주시 관덕로 11-1 1층", meta:"🕐 11:00~18:00, 재료 소진 시 조기 마감 · 📍동문시장 바로 옆 원도심(성산에서 약 1시간) · ⭐ 팔복만둣국·고기듬뿍만두·한라산표고찐빵 · 🅿️ 옆 공영주차장 · ⏳ 웨이팅 있는 편, 포장도 가능"},
+    {time:"15:50", title:"선물 · 유라케 오메기떡 + 모찌마루", type:"food", mv:"car", loc:"용해로 114 / 공항로1길 1", meta:"📍팔복만두에서 공항 방향 약 10분 · ⭐ 오메기떡·과일모찌 · 매장별 영업시간과 당일 품절 여부 확인"},
     {time:"16:20", title:"이호테우해변 · 무지개해안도로", type:"see", mv:"car", loc:"제주시 이호테우해변~도두동", meta:"지인 차량으로 짧게 드라이브 · 목마등대·포토존 · 가족 컨디션에 따라 생략 가능"},
-    {time:"17:30", title:"베데스다 체크인 · 지인 차량 두기", type:"stay", mv:"car", loc:"제주시 아연로 113-22 (1층)", meta:"숙소에 짐을 내리고 지인 차량을 둠 · 이후 저녁 일정은 택시와 도보 이용"},
-    {time:"18:10", title:"저녁 · 먹돌고기국수 (고기국수)", type:"food", mv:"taxi", loc:"제주시 공항로1길 14", meta:"🕐 08:00~20:00~20:30(L.O.19:30) · 📍제주공항 도보 약 5분, 공항로1길 14 · ⭐ 고기국수·육전·돔베고기"},
+    {time:"17:30", title:"이화호텔 체크인 · 지인 차량 두기", type:"stay", mv:"car", loc:"제주시 도령로 155 (이화호텔)", meta:"🏨 18일 숙소는 이화호텔 · 제주공항에서 차로 약 5~10분 · 숙소에 짐을 내리고 지인 차량을 둠 · 이후 저녁 일정은 택시와 도보 이용"},
+    {time:"18:10", title:"저녁 · 먹돌고기국수 (고기국수)", type:"food", mv:"taxi", loc:"제주시 공항로1길 14", meta:"🕐 08:00~20:00~20:30(L.O.19:30) · 📍이화호텔에서 차 약 5분(공항 인근) · ⭐ 고기국수·육전·돔베고기"},
     {time:"19:25", title:"도두봉 노을 산책", type:"see", mv:"walk", loc:"제주시 도두봉", meta:"먹돌고기국수 근처 · 정상 약 15분 · 날씨와 체력에 따라 진행"},
-    {time:"20:40", title:"택시 → 베데스다 · 짐 정리", type:"stay", mv:"taxi", loc:"도두동 → 베데스다 (제주시 아연로 113-22)", meta:"19일 새벽 공항행 택시 예약 재확인 · 짐을 모두 싸고 일찍 취침"},
+    {time:"20:40", title:"택시 → 이화호텔 · 짐 정리", type:"stay", mv:"taxi", loc:"도두동 → 이화호텔 (제주시 도령로 155)", meta:"19일 새벽 공항행 택시 예약 재확인 · 짐을 모두 싸고 일찍 취침"},
   ]},
-  {day:"DAY 4 · 8/19 (수)", tag:"이른 출발", items:[
-    {time:"04:50", title:"기상 · 체크아웃", type:"stay", mv:"", loc:"베데스다 (제주시 아연로 113-22)", meta:"전날 짐 다 싸두면 편해요"},
-    {time:"05:20", title:"택시 → 제주공항", type:"move", mv:"taxi", loc:"아연로 113-22 → 제주국제공항", meta:"새벽 약 15~20분(동제주) · ⚠️ 전날 콜택시 예약 필수"},
-    {time:"05:45", title:"공항 도착 · 수속", type:"move", mv:"", loc:"제주국제공항", meta:"국내선 최소 40분 전 도착"},
-    {time:"07:25", title:"제주 출발 ✈️", type:"move", mv:"", loc:"제주국제공항", meta:"즐거운 여행 마무리!"},
+  {day:"DAY 4 · 8/19 (수)", tag:"제주 07:25 → 광주 08:20 · 두암동 사격 · 20:00 귀가", items:[
+    {time:"05:15", title:"기상 · 체크아웃", type:"stay", mv:"", loc:"이화호텔 (제주시 도령로 155)", meta:"공항이 가까워 전날보다 조금 늦게 일어나도 돼요 · 전날 짐 다 싸두기"},
+    {time:"05:40", title:"택시 → 제주공항", type:"move", mv:"taxi", loc:"도령로 155 → 제주국제공항", meta:"새벽 약 5~10분(공항 인근) · ⚠️ 전날 콜택시 예약 권장(도보권은 아님)"},
+    {time:"05:55", title:"공항 도착 · 수속", type:"move", mv:"", loc:"제주국제공항", meta:"국내선 최소 40분 전 도착"},
+    {time:"07:25", title:"제주 출발 ✈️ (→ 광주)", type:"move", mv:"", loc:"제주국제공항", meta:"제주 07:25 출발 · 비행 약 55분"},
+    {time:"08:20", title:"광주공항 도착 · 짐 찾기", type:"move", mv:"", loc:"광주공항", meta:"광주 08:20 도착 · 수하물 수령 약 15분 · 공항 근처에서 아침 식사 후 두암동으로"},
+    {time:"08:50", title:"아침 · 영명국밥 (송정 국밥거리)", type:"food", mv:"", loc:"광주 광산구 송정로8번길 5", meta:"🕐 일~목 05:00~익일 02:30(금·토 24시간) → 이른 아침 가능 · 📍광주공항에서 차 약 7분(광주송정역 인근) · ⭐ 암뽕순대국밥·살고기국밥·콩나물국밥(8,000원) · 1960년부터 이어온 노포 · 🔁 같은 골목에 현대국밥·시장국밥집도 있어요"},
+    {time:"10:00", title:"두암동 이동 · 짐 정리 & 휴식", type:"stay", mv:"", loc:"광주 북구 두암동", meta:"송정에서 두암동까지 차 약 35분 · 사격장이 13:00 오픈이라 오전은 쉬어가기 · 짐 풀고 세탁"},
+    {time:"10:50", title:"말바우시장 구경 (선택)", type:"see", mv:"", loc:"광주 북구 서방로81번길 27", meta:"🛍️ 두암동에서 차 약 5분 · 장날은 2·4·7·9일로 알려져 있어 19일이면 장이 서는 날(방문 전 확인) · 공영주차장 3곳"},
+    {time:"11:50", title:"점심 · 무등콩물국수팥죽 (가볍게)", type:"food", mv:"", loc:"광주 북구 면앙로155번길 6", meta:"🥣 저녁이 고기라 점심은 가볍게 · 여름 콩국수·팥죽 · 📍두암동에서 차 약 5분 · 🔁 대안: 뼈통묵은지감자탕 두암점(탁영로 8, 두암동 안) · 영업시간 확인"},
+    {time:"13:00", title:"GSSC 광주스포츠슈팅센터 (사격)", type:"play", mv:"", loc:"광주 북구 월동로 24", meta:"🎯 두암동 실내 비비탄 사격장 · 🕐 13:00~22:00 · ⚠️ 100% 예약제(네이버 예약) · 💰 자유사격 1시간 15,000원~, 2시간 20,000원~, 장비대여 +15,000원 · ☎ 0507-1363-4687 · 1~1시간 30분이면 충분"},
+    {time:"14:40", title:"오후 · 광주패밀리랜드 & 동물원", type:"play", mv:"", loc:"광주 북구 우치로 677", meta:"🎡 놀이기구+동물원, 두암동에서 차 약 15분 · 🔁 더위·비 오면 국립광주과학관(첨단과기로 235, 어린이과학관), 조용히 걷고 싶으면 광주호 호수생태원(충효샘길 7) · 여름 운영시간 확인 · 17:00쯤 정리"},
+    {time:"17:40", title:"저녁 · 텐진야끼니꾸 용봉점 (일본식 화로구이)", type:"food", mv:"", loc:"광주 북구 용봉택지로 86 1층", meta:"🥩 일본식 야끼니꾸(와규·특수부위 화로구이) · 🕐 17:00~01:00, 월 휴무 → 19일(수) 영업 · 📍두암동에서 차 약 10분 · 💰 와규특선세트 2인 49,900원 / 야끼니꾸세트 2~3인 59,900원 / 안창살 20,000원 · 🅿️ 무료주차 · 예약 권장 · ☎ 0507-1491-1036"},
+    {time:"19:40", title:"귀가 · 20:00 집 도착 🎉", type:"move", mv:"", loc:"용봉동 → 두암동 자택", meta:"식당에서 집까지 차 약 10~15분 · 3박 4일 여행 마무리!"},
   ]},
 ];
 
-const LEGACY_STORAGE_KEYS = ['jeju_trip_2026_v8_friendcar_bomjuk','jeju_trip_2026_v7_food_aqua','jeju_trip_2026_v6'];
+const LEGACY_STORAGE_KEYS = ['jeju_trip_2026_v9_family_share','jeju_trip_2026_v8_friendcar_bomjuk','jeju_trip_2026_v7_food_aqua','jeju_trip_2026_v6'];
 
 function freshDefaults(){ return JSON.parse(JSON.stringify(defaultData)); }
 
@@ -424,33 +548,113 @@ function updateSummary(){
   document.getElementById('pcnt').textContent=pcnt;
 }
 
+/* ===== 아코디언(열고 닫기) 상태 ===== */
+const typeColor={see:'#2d9596',food:'#e07b39',play:'#7a5af5',cafe:'#b5651d',move:'#5a6b7d',stay:'#d6336c'};
+const typeIcon={see:'🌊',food:'🍽️',play:'🎡',cafe:'☕',move:'🚗',stay:'🏨'};
+const typeLabel={}; typeOptions.forEach(o=>typeLabel[o[0]]=o[1]);
+const openItems=new Set();
+
+function todayStr(){ const n=new Date(); return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0'); }
+function todayIndex(){ return TRIP_DATES.indexOf(todayStr()); }
+function loadOpenDays(){
+  try{
+    const raw=JSON.parse(localStorage.getItem(OPEN_KEY)||'null');
+    if(raw && raw.date===todayStr() && Array.isArray(raw.open)) return new Set(raw.open);
+  }catch(e){}
+  const i=todayIndex();
+  return new Set([i>=0?i:0]);
+}
+let openDays=loadOpenDays();
+function saveOpenDays(){ try{ localStorage.setItem(OPEN_KEY,JSON.stringify({date:todayStr(),open:[...openDays]})); }catch(e){} }
+function setAllDays(open){
+  openDays = open ? new Set(data.map((_,i)=>i)) : new Set();
+  saveOpenDays(); render();
+}
+
 function render(){
   const app=document.getElementById('app'); app.innerHTML='';
+  const ti=todayIndex();
   data.forEach((d,di)=>{
     let dayTot=d.items.reduce((s,it)=>s+(Number(it.price)||0),0);
-    const day=document.createElement('div'); day.className='day';
-    day.innerHTML=`<div class="day-head"><h2>${d.day}</h2><span class="daytot">${d.tag} · ${num(dayTot)}원</span></div>`;
+    const day=document.createElement('div');
+    day.className='day'+(openDays.has(di)?' open':'')+(ti===di?' today':'');
+    const head=document.createElement('button'); head.type='button'; head.className='day-head';
+    head.innerHTML=`<span class="dh-left">
+        <span class="dayname">${escapeHtml(d.day)}${ti===di?'<span class="todaymark">오늘</span>':''}</span>
+        <span class="dtag">${escapeHtml(d.tag||'')}</span>
+      </span>
+      <span class="dh-right"><span class="daytot">${d.items.length}개 · ${num(dayTot)}원</span><span class="chev">▼</span></span>`;
+    head.onclick=()=>{
+      const on=day.classList.toggle('open');
+      if(on) openDays.add(di); else openDays.delete(di);
+      saveOpenDays();
+    };
+    day.appendChild(head);
     const wrap=document.createElement('div'); wrap.className='items';
-    d.items.forEach((it,ii)=>wrap.appendChild(itemCard(d,di,it,ii)));
+    const tl=document.createElement('div'); tl.className='tl';
+    d.items.forEach((it,ii)=>tl.appendChild(itemCard(d,di,it,ii)));
+    wrap.appendChild(tl);
     const addBtn=document.createElement('button'); addBtn.className='additem'; addBtn.textContent='+ 일정 추가';
     addBtn.onclick=()=>{ d.items.push({time:"",title:"새 일정",type:"see",mv:"",loc:"",meta:"",memo:"",price:"",photos:[]}); save(); render(); };
     wrap.appendChild(addBtn); day.appendChild(wrap); app.appendChild(day);
   });
   updateSummary();
+  renderTable();
+}
+
+/* ===== 전체 일정표 ===== */
+function renderTable(){
+  const box=document.getElementById('tableView'); if(!box) return;
+  let html='<table class="plan"><thead><tr><th>시간</th><th>일정</th><th>분류</th><th>이동</th><th>장소 / 주소</th><th>정보 · 메모</th><th>비용</th></tr></thead><tbody>';
+  let grand=0;
+  data.forEach(d=>{
+    const dayTot=d.items.reduce((s,it)=>s+(Number(it.price)||0),0); grand+=dayTot;
+    html+=`<tr class="dayrow"><td colspan="6">${escapeHtml(d.day)} · ${escapeHtml(d.tag||'')}</td><td class="pr">${num(dayTot)}원</td></tr>`;
+    d.items.forEach(it=>{
+      const info=[it.meta,it.memo].filter(Boolean).map(t=>escapeHtml(t).replace(/\n/g,'<br>')).join('<br>');
+      html+=`<tr>
+        <td class="t">${escapeHtml(it.time||'')}</td>
+        <td class="tt">${escapeHtml(it.title||'')}</td>
+        <td class="cat">${typeLabel[it.type]||''}</td>
+        <td class="mvc">${moveName[it.mv]||''}</td>
+        <td>${escapeHtml(it.loc||'')}</td>
+        <td class="info">${info}</td>
+        <td class="pr">${Number(it.price)?num(Number(it.price))+'원':''}</td>
+      </tr>`;
+    });
+  });
+  html+=`<tr class="sumrow"><td colspan="6">전체 합계</td><td class="pr">${num(grand)}원</td></tr></tbody></table>`;
+  box.innerHTML=html;
 }
 
 function itemCard(d,di,it,ii){
-  const c=document.createElement('div'); c.className='card';
+  const wrapEl=document.createElement('div'); wrapEl.className='tl-item';
+  const key=di+'|'+ii, isOpen=openItems.has(key);
+  const color=typeColor[it.type]||'#2d9596';
   const typeSel = typeOptions.map(o=>`<option value="${o[0]}" ${it.type===o[0]?'selected':''}>${o[1]}</option>`).join('');
   const mvSel = moveOptions.map(o=>`<option value="${o[0]}" ${(it.mv||'')===o[0]?'selected':''}>${o[1]}</option>`).join('');
-  c.innerHTML=`
+  const photoN=(it.photos||[]).length, priceN=Number(it.price)||0;
+  const chips=[
+    `<span class="chip tp">${typeIcon[it.type]||''} ${typeLabel[it.type]||''}</span>`,
+    it.mv?`<span class="chip mo">${moveName[it.mv]||''}</span>`:'',
+    it.memo?`<span class="chip mm">📝 메모</span>`:'',
+    photoN?`<span class="chip ph">📷 ${photoN}</span>`:'',
+    priceN?`<span class="chip pr">💰 ${num(priceN)}원</span>`:''
+  ].join('');
+  wrapEl.innerHTML=`
+    <div class="tl-time" contenteditable="true">${escapeHtml(it.time||'')}</div>
+    <div class="tl-rail"><span class="tl-dot" style="background:${color}"></span></div>
+    <div class="tl-body">
+    <div class="card${isOpen?' open':''}" style="border-left-color:${color}">
     <div class="top">
-      <span class="time" contenteditable="true">${it.time||''}</span>
       <div class="titlewrap">
         <input class="title" value="${escapeAttr(it.title||'')}" placeholder="일정 이름">
-        ${it.mv?`<span class="move">${moveName[it.mv]||''}</span>`:''}
-        ${it.meta?`<div class="meta">${it.meta}</div>`:''}
+        ${it.meta?`<div class="meta">${escapeHtml(it.meta)}</div>`:''}
+        <div class="chips">${chips}</div>
       </div>
+    </div>
+    <div class="cardfoot">
+      <button class="detbtn">${isOpen?'− 상세 닫기':'＋ 상세 (메모·사진·가격·주소)'}</button>
       <div class="rowbtns">
         <button class="up" title="위로">▲</button>
         <button class="down" title="아래로">▼</button>
@@ -468,17 +672,27 @@ function itemCard(d,di,it,ii){
       <div class="fld"><label>📝 메모</label><textarea class="memo" placeholder="느낀 점, 예약 정보, 대기시간 등...">${escapeHtml(it.memo||'')}</textarea></div>
       <div class="fld"><label>💰 가격</label><div class="pricerow"><input class="price" type="number" min="0" step="100" value="${it.price??''}" placeholder="0"><span class="won">원</span></div></div>
       <div class="fld"><label>📷 사진</label><div class="photos"></div></div>
+    </div>
+    </div>
     </div>`;
+
+  const c=wrapEl;
+  const cardEl=c.querySelector('.card'), detBtn=c.querySelector('.detbtn');
+  detBtn.onclick=()=>{
+    const on=cardEl.classList.toggle('open');
+    if(on) openItems.add(key); else openItems.delete(key);
+    detBtn.textContent = on?'− 상세 닫기':'＋ 상세 (메모·사진·가격·주소)';
+  };
 
   c.querySelector('.up').onclick=()=>move(d,ii,-1);
   c.querySelector('.down').onclick=()=>move(d,ii,1);
-  c.querySelector('.rm').onclick=()=>{ if(confirm('이 일정을 삭제할까요?')){ d.items.splice(ii,1); save(); render(); } };
+  c.querySelector('.rm').onclick=()=>{ if(confirm('이 일정을 삭제할까요?')){ d.items.splice(ii,1); openItems.clear(); save(); render(); } };
 
-  c.querySelector('.time').addEventListener('blur',e=>{ it.time=e.target.textContent.trim(); save(); });
+  c.querySelector('.tl-time').addEventListener('blur',e=>{ it.time=e.target.textContent.trim(); save(); });
   c.querySelector('.title').addEventListener('change',e=>{ it.title=e.target.value; save(); });
-  c.querySelector('.type').addEventListener('change',e=>{ it.type=e.target.value; save(); });
+  c.querySelector('.type').addEventListener('change',e=>{ it.type=e.target.value; save(); render(); });
   c.querySelector('.mv').addEventListener('change',e=>{ it.mv=e.target.value; save(); render(); });
-  c.querySelector('.memo').addEventListener('change',e=>{ it.memo=e.target.value; save(); });
+  c.querySelector('.memo').addEventListener('change',e=>{ it.memo=e.target.value; save(); render(); });
   c.querySelector('.price').addEventListener('change',e=>{ it.price=e.target.value; save(); render(); });
 
   const locInput=c.querySelector('.loc'), mapLink=c.querySelector('.maplink');
@@ -512,7 +726,7 @@ function itemCard(d,di,it,ii){
   return c;
 }
 
-function move(d,i,dir){ const j=i+dir; if(j<0||j>=d.items.length) return; const t=d.items[i]; d.items[i]=d.items[j]; d.items[j]=t; save(); render(); }
+function move(d,i,dir){ const j=i+dir; if(j<0||j>=d.items.length) return; const t=d.items[i]; d.items[i]=d.items[j]; d.items[j]=t; openItems.clear(); save(); render(); }
 
 async function handlePhoto(e,it){
   const file=e.target.files[0]; if(!file) return;
@@ -727,7 +941,7 @@ function copySetupSql(){
 function resetAll(){ if(confirm('모든 메모·가격·사진이 지워지고 기본 일정으로 돌아갑니다. 진행할까요?')){ data=JSON.parse(JSON.stringify(defaultData)); save(); render(); } }
 
 function switchTab(name){
-  ['plan','food','see','share'].forEach(n=>{
+  ['plan','food','see','table','share'].forEach(n=>{
     document.getElementById('panel-'+n).classList.toggle('active', n===name);
     document.getElementById('tab-'+n).classList.toggle('active', n===name);
   });

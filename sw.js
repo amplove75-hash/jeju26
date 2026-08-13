@@ -1,7 +1,8 @@
-const CACHE_NAME = 'jeju-family-trip-v1';
+const CACHE_NAME = 'jeju-family-trip-v2-2026-08-13';
 const APP_SHELL = [
   './',
   './index.html',
+  './404.html',
   './manifest.webmanifest',
   './assets/icon-192.png',
   './assets/icon-512.png'
